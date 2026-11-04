@@ -1,0 +1,1 @@
+{"name":"stamp-wear-redesign","private":true,"type":"module","scripts":{"start":"node server.mjs","check":"node scripts/check.mjs"}}
