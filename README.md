@@ -6,9 +6,10 @@ A separate, private storefront design built from the public catalog at [stamp-we
 
 Requires Node.js 24 or compatible Node.js 22+. No dependency installation or build step is required.
 
-```powershell
-Set-Location -LiteralPath 'C:\Users\A\Documents\3D Mode;\stamp-wear-redesign'
-node server.mjs
+```sh
+git clone https://github.com/ariongj/stamp.git
+cd stamp
+npm start
 ```
 
 Open http://127.0.0.1:3390. This is the assigned port in `C:\Users\A\Documents\PROJECT_PORTS.md`. Stop a foreground server with Ctrl+C. Do not stop another project's process.
@@ -39,7 +40,9 @@ To replace the production store, connect the approved WooCommerce installation, 
 
 ## Files and data
 
-`dist/` is the complete static deployment artifact. `dist/catalog.json` is the normalized source snapshot. `capture-catalog.mjs` captures only public GET responses and downloads catalog assets; source evidence is in `evidence/` and excluded from deployment. Avoid running a recapture without reviewing the resulting changes and assets.
+`dist/` is the complete static deployment artifact. `dist/catalog.json` is the normalized source snapshot. The site runs entirely from the committed files; raw capture evidence is not needed to start or test it.
+
+`capture-catalog.mjs` normalizes previously captured Store API responses and downloads catalog assets using public GET requests. It expects `evidence/products-page-1.json` and `evidence/products-page-2.json`, originally retrieved from `https://stamp-wear.com/wp-json/wc/store/v1/products?per_page=100&page=1` and `page=2`. Raw capture evidence is excluded from the source repository and deployment. Recheck the API's pagination before a new capture and review all resulting data/asset changes before publication.
 
 `dist/core.js` contains catalog filtering and bag validation. `dist/app.js` contains the interface. `dist/style.css` is the responsive design system. `scripts/check.mjs` checks asset integrity and meaningful filtering/cart edge cases. `qa/` contains local verification records and screenshots and is ignored by source publication.
 
