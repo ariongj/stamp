@@ -31,6 +31,8 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          # Chat apps only load the preview picture from a full address
+          VITE_ORIGIN: https://${{ github.repository_owner }}.github.io
 
       # SPA fallback: GitHub Pages serves 404.html for deep links such as /<repository>/admin/narudzbe,
       # so it must be the app shell. .nojekyll keeps files that start with "_" in the site.

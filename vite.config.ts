@@ -14,6 +14,9 @@ function basePath(): string {
 }
 const base = basePath();
 
+/** Address of the published site, e.g. https://shop.example — index.html puts it in front of the preview picture. */
+process.env.VITE_ORIGIN ??= '';
+
 /**
  * Seeded data and JSX reference bundled pictures as absolute "/images/…" strings. Under a sub-path those
  * would 404, so at build time every string literal in src/**\/*.ts(x) that starts with "/images/" is

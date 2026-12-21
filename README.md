@@ -20,8 +20,11 @@ https://ariongj.github.io/stamp/?brand=Urban+Lab&color=1f4aa8&ig=urban.lab
 Whoever opens it sees the whole shop and CMS as *Urban Lab*: logo, colour, page titles, e-mail addresses, invoices. Any colour works, even yellow or black: buttons and accents get readable shades on their own.
 Nothing is sent anywhere and other visitors still see the neutral version. `?brand=reset` goes back to neutral.
 
-To change the default for everyone, edit `NEUTRAL` in `src/config/brand.ts` (and the title in `index.html`). For a
-client's real logo, replace the drawing in `src/components/brand/Logo.tsx` and `public/favicon.svg`.
+To change the default for everyone, edit `NEUTRAL` in `src/config/brand.ts`. For a client's real logo, replace the
+drawing in `src/components/brand/Logo.tsx` and `public/favicon.svg`.
+
+The text and picture a chat app shows for the link are in `index.html`. They carry no shop name, so they fit every
+client. Hosting somewhere else than GitHub Pages: build with `VITE_ORIGIN=https://your-domain` so the picture loads.
 
 ## What is in it
 
