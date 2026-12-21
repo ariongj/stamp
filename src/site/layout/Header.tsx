@@ -404,7 +404,7 @@ export function Header() {
               {count(wishCount, false)}
             </Link>
             {/* DM list: the pieces you want to ask about → one Instagram message */}
-            <Link to="/lista-ofertes" className={cn(iconBtn, '2xl:w-auto 2xl:gap-2 2xl:px-3')} aria-label={t('dmList')} title={t('dmList')}>
+            <Link to="/lista-ofertes" className={cn(iconBtn, '2xl:flex 2xl:w-auto 2xl:gap-2 2xl:px-3')} aria-label={t('dmList')} title={t('dmList')}>
               <Send className="h-[19px] w-[19px]" />
               <span className="hidden whitespace-nowrap font-display text-[14px] font-extrabold uppercase tracking-[0.05em] [font-stretch:75%] 2xl:inline">{t('dmList')}</span>
               {count(dmCount, false)}

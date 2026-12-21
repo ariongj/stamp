@@ -80,7 +80,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
 
   if (!count) return null;
   const s = slides[Math.min(i, count - 1)];
-  const ctrl = 'border-white/30 text-white hover:bg-white hover:text-ink';
+  const ctrl = 'text-white hover:bg-white hover:text-ink';
   const fade = reduce ? { duration: 0 } : undefined;
 
   return (
@@ -104,7 +104,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent lg:bg-gradient-to-r lg:from-ink lg:via-ink/0 lg:via-25% lg:to-transparent" />
       </div>
 
-      <div className="container-x relative -mt-20 pb-28 sm:-mt-28 lg:mt-0 lg:flex lg:min-h-[min(calc(100vh-104px),760px)] lg:items-center lg:py-28">
+      <div className="container-x relative -mt-20 pb-28 sm:-mt-28 lg:mt-0 lg:flex lg:min-h-[min(calc(100vh-104px),760px)] lg:items-center lg:pb-24 lg:pt-14">
         <AnimatePresence mode="wait">
           <motion.div key={s.id} initial="hidden" animate="show" exit="exit" className="relative max-w-[620px] lg:max-w-[46%]" aria-live={playing ? 'off' : 'polite'}>
             <motion.div
@@ -116,7 +116,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
             </motion.div>
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: fade ?? { duration: 0.8, delay: 0.08, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: fade ?? { duration: 0.18 } } }}
-              className="display text-[clamp(3.5rem,8.4vw,7.75rem)] leading-[0.96] text-white"
+              className="display text-[clamp(3.5rem,min(8.4vw,12vh),7.75rem)] leading-[0.96] text-white"
             >
               <Headline text={l(s.title)} />
             </motion.h1>
@@ -146,42 +146,44 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
         </AnimatePresence>
       </div>
 
-      {/* Controls */}
+      {/* Controls: one dark pill (readable on any picture), left of the floating DM button at every screen size */}
       {count > 1 && (
-        <div className="absolute bottom-7 w-full sm:bottom-9">
-          <div className="container-x flex items-center gap-4">
-            <span className="font-display text-sm font-extrabold tabular-nums text-white/60 [font-stretch:75%]">
-              <span className="text-white">{String(i + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
-            </span>
-            <div className="flex gap-1.5">
-              {slides.map((sl, k) => (
-                <button
-                  key={sl.id}
-                  onClick={() => go(k)}
-                  className="relative h-[3px] w-10 overflow-hidden bg-white/25 sm:w-14"
-                  aria-label={tc('slideN', { n: k + 1 })}
-                  aria-current={k === i}
-                >
-                  <span
-                    className={cn('absolute inset-y-0 left-0 bg-white', k < i || (k === i && !playing) ? 'w-full' : 'w-0')}
-                    style={k === i && playing ? { animation: `heroprogress ${DURATION}ms linear forwards`, animationPlayState: hover ? 'paused' : 'running' } : undefined}
-                    onAnimationEnd={k === i && playing ? () => go(i + 1) : undefined}
-                  />
+        <div className="pointer-events-none absolute bottom-3 w-full sm:bottom-5">
+          <div className="container-x flex justify-end">
+            <div className="pointer-events-auto mr-14 flex items-center gap-2 rounded-full bg-ink/75 py-1 pl-3.5 pr-1 ring-1 ring-white/10 backdrop-blur-sm sm:mr-24 sm:gap-4 sm:pl-5 2xl:mr-0">
+              <span className="font-display text-sm font-extrabold tabular-nums text-white/70 [font-stretch:75%] max-sm:hidden">
+                <span className="text-white">{String(i + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
+              </span>
+              <div className="flex gap-1.5">
+                {slides.map((sl, k) => (
+                  <button
+                    key={sl.id}
+                    onClick={() => go(k)}
+                    className="relative h-[3px] w-7 overflow-hidden bg-white/30 sm:w-12"
+                    aria-label={tc('slideN', { n: k + 1 })}
+                    aria-current={k === i}
+                  >
+                    <span
+                      className={cn('absolute inset-y-0 left-0 bg-white', k < i || (k === i && !playing) ? 'w-full' : 'w-0')}
+                      style={k === i && playing ? { animation: `heroprogress ${DURATION}ms linear forwards`, animationPlayState: hover ? 'paused' : 'running' } : undefined}
+                      onAnimationEnd={k === i && playing ? () => go(i + 1) : undefined}
+                    />
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-1">
+                {autoplay && !reduce && (
+                  <button onClick={() => setStopped((v) => !v)} className={cn('grid h-10 w-10 place-items-center rounded-full transition', ctrl)} aria-label={stopped ? h('play') : h('pause')} aria-pressed={stopped}>
+                    {stopped ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                  </button>
+                )}
+                <button onClick={() => go(i - 1)} className={cn('grid h-10 w-10 place-items-center rounded-full transition max-sm:hidden', ctrl)} aria-label={tc('prev')}>
+                  <ChevronLeft className="h-5 w-5" />
                 </button>
-              ))}
-            </div>
-            <div className="ml-auto flex gap-2">
-              {autoplay && !reduce && (
-                <button onClick={() => setStopped((v) => !v)} className={cn('grid h-10 w-10 place-items-center rounded-full border transition', ctrl)} aria-label={stopped ? h('play') : h('pause')} aria-pressed={stopped}>
-                  {stopped ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                <button onClick={() => go(i + 1)} className={cn('grid h-10 w-10 place-items-center rounded-full transition max-sm:hidden', ctrl)} aria-label={tc('next')}>
+                  <ChevronRight className="h-5 w-5" />
                 </button>
-              )}
-              <button onClick={() => go(i - 1)} className={cn('grid h-10 w-10 place-items-center rounded-full border transition max-sm:hidden', ctrl)} aria-label={tc('prev')}>
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button onClick={() => go(i + 1)} className={cn('grid h-10 w-10 place-items-center rounded-full border transition max-sm:hidden', ctrl)} aria-label={tc('next')}>
-                <ChevronRight className="h-5 w-5" />
-              </button>
+              </div>
             </div>
           </div>
         </div>

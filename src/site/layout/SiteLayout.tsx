@@ -29,7 +29,7 @@ function DemoBadge() {
       <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-600">
         <LayoutDashboard className="h-3.5 w-3.5" />
       </span>
-      <span className="hidden sm:inline">{t('demoBanner')}</span>
+      <span className="hidden lg:inline">{t('demoBanner')}</span>
       <span className="text-brand-300 group-hover:text-white">{t('demoBannerCta')} →</span>
     </Link>
   );
