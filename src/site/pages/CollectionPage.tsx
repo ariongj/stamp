@@ -120,7 +120,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                 )}
               </div>
               {products.length > 0 && (
-                <a href="#proizvodi" className={buttonClass({ variant: 'dark', size: 'lg', className: 'mt-8 max-sm:w-full' })}>
+                <a href="#proizvodi" onClick={(e) => { e.preventDefault(); document.getElementById('proizvodi')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className={buttonClass({ variant: 'dark', size: 'lg', className: 'mt-8 max-sm:w-full' })}>
                   {t('browse')} <ArrowDown className="h-4 w-4" />
                 </a>
               )}

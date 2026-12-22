@@ -77,27 +77,26 @@ function useBottomBarOffset(enabled: boolean, self: RefObject<HTMLElement | null
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const vh = window.innerHeight;
       let max = 0;
       document.querySelectorAll<HTMLElement>('.fixed.bottom-0').forEach((el) => {
         if (self.current?.contains(el)) return;
-        const r = el.getBoundingClientRect();
-        if (r.height > 0 && r.width >= window.innerWidth * 0.9 && r.top < vh && r.bottom >= vh - 2) max = Math.max(max, vh - r.top);
+        // offsetHeight = where the bar ends up, so its slide-in needs no re-measuring
+        if (el.offsetHeight > 0 && el.offsetWidth >= window.innerWidth * 0.9) max = Math.max(max, el.offsetHeight);
       });
       setOffset(Math.round(max));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
+    // Bars come and go as elements. Never watch style/class here: every animated element on the page changes those on
+    // each frame, and measuring then forces a layout of the whole page each time.
     const mo = new MutationObserver(schedule);
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
     schedule();
     return () => {
       mo.disconnect();
       window.removeEventListener('resize', schedule);
-      window.removeEventListener('scroll', schedule);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [enabled, self]);

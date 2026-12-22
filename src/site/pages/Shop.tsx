@@ -152,7 +152,7 @@ function ShopView({ slug }: { slug?: string }) {
       />
 
       {/* Toolbar — sticky under the header */}
-      <div className="sticky top-[60px] z-30 border-b border-line bg-paper/95 backdrop-blur-xl lg:top-[68px]">
+      <div className="sticky top-[60px] z-30 border-b border-line bg-paper lg:top-[68px]">
         <div className="container-x flex items-center gap-2 py-2.5 sm:gap-3">
           <FilterButton count={nActive} onClick={() => setDrawer(true)} />
           <SizeChips sizes={facets.sizes} value={filters.sizes} onChange={(sizes) => setFilters({ ...filters, sizes })} className="ml-2 hidden flex-nowrap lg:flex" />

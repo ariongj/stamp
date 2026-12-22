@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { startTransition, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { cn } from '@/lib/utils';
 import type { HomeSection } from '@/lib/types';
@@ -46,6 +46,11 @@ function renderSection(s: HomeSection, prev: HomeSection | undefined): ReactNode
 /** Sections that fill the width in black: two in a row join up instead of leaving a light strip between them. */
 const dark = (s?: HomeSection) => !!s && (s.type === 'promo' || s.type === 'services' || s.type === 'projects' || s.type === 'cta' || (s.type === 'featured' && s.data.mode === 'bestsellers'));
 
+/** Sections built before anything is shown; the others follow in small steps right after. */
+const FIRST = 2;
+/** The whole page at once when a scroll position has to be restored: back to the homepage, or a reload. */
+let whole = (performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'navigate';
+
 export default function Home() {
   const live = useDb((s) => s.home);
   const draft = useDb((s) => s.homeDraft);
@@ -55,6 +60,14 @@ export default function Home() {
   const home = preview ? (draft ?? live) : live;
   usePageTitle(undefined);
   const enabled = useMemo(() => home.filter((s) => s.enabled), [home]);
+  const [all, setAll] = useState(whole || preview);
+  useEffect(() => {
+    whole = true;
+    if (all) return;
+    // after the first frame is on screen
+    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => startTransition(() => setAll(true)))));
+    return () => cancelAnimationFrame(id);
+  }, [all]);
 
   // CMS live preview: the homepage builder posts { type: 'shop:scrollTo', id } into this iframe
   useEffect(() => {
@@ -72,11 +85,12 @@ export default function Home() {
 
   return (
     <>
-      {enabled.map((s, i) => (
+      {(all ? enabled : enabled.slice(0, FIRST)).map((s, i) => (
         <div key={s.id} data-section={s.id} className={cn('scroll-mt-24', dark(s) && dark(enabled[i + 1]) && '-mb-20 sm:-mb-28')}>
           {renderSection(s, enabled[i - 1])}
         </div>
       ))}
+      {!all && <div className="min-h-svh" />}
     </>
   );
 }

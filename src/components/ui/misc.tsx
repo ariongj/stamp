@@ -39,8 +39,12 @@ export function Img({ src, alt = '', className, small, eager, ...rest }: ImgHTML
   const real = small ? thumb(src as string) : (src as string);
   // No image yet (e.g. a new product in the CMS preview) → render nothing instead of src="".
   if (!real) return null;
+  // Our own pictures all have a 720 px version: phones take that one instead of the 1200–2000 px original.
+  const tiny = small ? real : thumb(real);
   return (
     <img
+      sizes={tiny !== real ? (rest.sizes ?? '(max-width: 640px) 240px, 100vw') : undefined}
+      srcSet={tiny !== real ? `${tiny} 720w, ${real} 1600w` : undefined}
       src={real}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}

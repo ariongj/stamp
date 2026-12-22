@@ -3,10 +3,19 @@ import type { Lang, Unit } from './types';
 const LOCALE: Record<Lang, string> = { me: 'de-DE', sq: 'de-DE', en: 'en-IE' };
 const DATE_LOCALE: Record<Lang, string> = { me: 'sr-Latn-ME', sq: 'sq-AL', en: 'en-GB' };
 
+/** Building a formatter is far slower than using one, and a page shows hundreds of prices: each kind is built once. */
+const formats = new Map<string, Intl.NumberFormat>();
+function format(lang: Lang, key: string, opts: Intl.NumberFormatOptions) {
+  const id = LOCALE[lang] + key;
+  let f = formats.get(id);
+  if (!f) formats.set(id, (f = new Intl.NumberFormat(LOCALE[lang], opts)));
+  return f;
+}
+
 /** 1.249,00 € (ME/SQ) — €1,249.00 (EN) */
 export function money(value: number, lang: Lang = 'me', opts: { decimals?: boolean } = {}) {
   const decimals = opts.decimals ?? true;
-  return new Intl.NumberFormat(LOCALE[lang], {
+  return format(lang, decimals ? 'eur2' : 'eur0', {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: decimals ? 2 : 0,
@@ -17,7 +26,7 @@ export function money(value: number, lang: Lang = 'me', opts: { decimals?: boole
 /** Compact money for charts/KPIs: 12,4k € */
 export function moneyCompact(value: number, lang: Lang = 'me') {
   if (Math.abs(value) < 10000) return money(value, lang, { decimals: false });
-  return new Intl.NumberFormat(LOCALE[lang], {
+  return format(lang, 'compact', {
     style: 'currency',
     currency: 'EUR',
     notation: 'compact',
@@ -26,7 +35,7 @@ export function moneyCompact(value: number, lang: Lang = 'me') {
 }
 
 export function num(value: number, lang: Lang = 'me', maxDecimals = 2) {
-  return new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: maxDecimals }).format(value);
+  return format(lang, `n${maxDecimals}`, { maximumFractionDigits: maxDecimals }).format(value);
 }
 
 /*

@@ -307,6 +307,8 @@ export function Header() {
   const labels = main.map((n) => n.label).join('|') + `|${brandsItem?.label ?? ''}|${settings.companyName}`;
   useLayoutEffect(() => {
     const measure = () => {
+      // phones have the menu button instead; measuring there only holds up the first picture
+      if (!window.matchMedia('(min-width: 1024px)').matches) return;
       const room = navRef.current?.clientWidth ?? 0;
       const w = [...(rulerRef.current?.children ?? [])].map((el) => (el as HTMLElement).offsetWidth);
       if (!room || w.length < 2) return;
@@ -369,7 +371,7 @@ export function Header() {
   return (
     <>
       <AnnouncementBar />
-      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-xl" onMouseLeave={() => setMega(null)}>
+      <header className="sticky top-0 z-40 border-b border-line bg-paper" onMouseLeave={() => setMega(null)}>
         <div className="container-x flex h-[60px] items-center gap-2 sm:gap-3 lg:h-[68px]">
           <button className={cn(iconBtn, '-ml-2 lg:hidden')} onClick={() => setMobileOpen(true)} aria-label={t('menu')} aria-expanded={mobileOpen}>
             <Menu className="h-[22px] w-[22px]" />

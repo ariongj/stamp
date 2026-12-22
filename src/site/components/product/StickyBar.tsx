@@ -34,7 +34,7 @@ export function StickyBar({ cfg, visible, onAdd, onDm, onNotify }: { cfg: Config
           animate={{ y: 0 }}
           exit={{ y: '110%' }}
           transition={{ type: 'tween', ease: [0.16, 1, 0.3, 1], duration: 0.4 }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           <div className="container-x flex h-[72px] items-center gap-3">
             <div className="h-12 w-12 shrink-0 overflow-hidden rounded-sm bg-sand">

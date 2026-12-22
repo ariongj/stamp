@@ -36,9 +36,21 @@ function baseImages(prefix: string): Plugin {
   };
 }
 
+/** The two fonts every page starts with are asked for right away, not only once the styles have arrived: no text jumps. */
+function preloadFonts(): Plugin {
+  return {
+    name: 'preload-fonts',
+    enforce: 'post',
+    transformIndexHtml: (_, ctx) =>
+      Object.keys(ctx.bundle ?? {})
+        .filter((f) => /(archivo-latin-wdth|inter-tight-latin-wght)-normal[^/]*\.woff2$/.test(f))
+        .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: base + f, crossorigin: '' }, injectTo: 'head-prepend' as const })),
+  };
+}
+
 export default defineConfig({
   base,
-  plugins: [baseImages(base), react(), tailwindcss()],
+  plugins: [baseImages(base), react(), tailwindcss(), preloadFonts()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

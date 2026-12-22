@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { Cta, HeroSlide } from '@/lib/types';
 import { buttonClass, type ButtonVariant } from '@/components/ui/Button';
 import { InstagramIcon, WhatsAppIcon } from '@/components/brand/Social';
-import { Blast, Burst, Rays, Star } from '@/site/motion/Burst';
+import { Blast, Burst, preloadBurst, Rays, Star } from '@/site/motion/Burst';
 import { Kinetic } from '@/site/motion/Kinetic';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -59,6 +59,8 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
   const playing = autoplay && !reduce && !stopped && count > 1;
 
   const track = useRef<HTMLElement>(null);
+  // Scrolled away → no slide changes, nothing floats
+  const seen = useInView(track, { initial: true });
   const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] });
   const textScale = useTransform(scrollYProgress, (p) => 1 + p * 0.2);
   const textOpacity = useTransform(scrollYProgress, (p) => Math.min(1, Math.max(0, 1 - (p - 0.45) / 0.45)));
@@ -68,11 +70,24 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
     if (i >= count) setI(0);
   }, [count, i]);
 
-  // The next explosion should not wait for its pictures
+  // The next explosion should not wait for its pictures: fetched once this one is on screen and the page has loaded
   useEffect(() => {
-    const id = window.setTimeout(() => slides.forEach((s) => [...(s.pieces ?? []), ...(s.model ? [s.model] : s.pieces?.length ? [] : [s.image])].forEach((src) => src && (new Image().src = asset(src)))), 1500);
-    return () => window.clearTimeout(id);
-  }, [slides]);
+    if (count < 2) return;
+    const next = slides[(i + 1) % count];
+    const load = () => {
+      id = window.setTimeout(() => {
+        if (next.model || next.pieces?.length) preloadBurst(next.pieces ?? [], next.model);
+        else if (next.image) new Image().src = asset(next.image);
+      }, 1500);
+    };
+    let id = 0;
+    if (document.readyState === 'complete') load();
+    else window.addEventListener('load', load, { once: true });
+    return () => {
+      window.removeEventListener('load', load);
+      window.clearTimeout(id);
+    };
+  }, [slides, i, count]);
 
   if (!count) return null;
   const s = slides[Math.min(i, count - 1)];
@@ -88,7 +103,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
           <>
             <Rays still={reduce} className={cn('-z-20 opacity-70', model && 'max-lg:bottom-[34%] lg:left-[24%] lg:-right-[8%]')} />
             {model && <Star burstKey={s.id} still={reduce} className="-z-20 max-lg:bottom-[34%] lg:left-[38%] lg:-right-[2%]" />}
-            <Burst pieces={pieces} model={model} burstKey={s.id} progress={scrollYProgress} still={reduce} className={cn('-z-10', model && 'max-lg:bottom-[34%] lg:left-[38%] lg:-right-[2%]')} />
+            <Burst pieces={pieces} model={model} burstKey={s.id} progress={scrollYProgress} still={reduce} paused={!seen} className={cn('-z-10', model && 'max-lg:bottom-[34%] lg:left-[38%] lg:-right-[2%]')} />
             {model && <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink from-[34%] via-ink/80 via-[48%] to-transparent to-[70%] lg:bg-gradient-to-r lg:from-ink lg:from-[20%] lg:via-ink/75 lg:via-[40%] lg:to-[58%]" />}
           </>
         ) : (
@@ -137,7 +152,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
         {count > 1 && (
           <div className="pointer-events-none absolute bottom-3 w-full sm:bottom-5">
             <div className="container-x flex justify-end">
-              <div className="pointer-events-auto mr-14 flex items-center gap-2 rounded-full bg-ink/75 py-1 pl-3.5 pr-1 ring-1 ring-white/10 backdrop-blur-sm sm:mr-24 sm:gap-4 sm:pl-5 2xl:mr-0">
+              <div className="pointer-events-auto mr-14 flex items-center gap-2 rounded-full bg-ink/85 py-1 pl-3.5 pr-1 ring-1 ring-white/10 sm:mr-24 sm:gap-4 sm:pl-5 2xl:mr-0">
                 <span className="font-display text-sm font-extrabold tabular-nums text-white/70 [font-stretch:75%] max-sm:hidden">
                   <span className="text-white">{String(i + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
                 </span>
@@ -151,8 +166,8 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
                       aria-current={k === i}
                     >
                       <span
-                        className={cn('absolute inset-y-0 left-0 bg-white', k < i || (k === i && !playing) ? 'w-full' : 'w-0')}
-                        style={k === i && playing ? { animation: `heroprogress ${DURATION}ms linear forwards`, animationPlayState: hover ? 'paused' : 'running' } : undefined}
+                        className={cn('absolute inset-0 origin-left bg-white', !(k < i || (k === i && !playing)) && '[transform:scaleX(0)]')}
+                        style={k === i && playing ? { animation: `heroprogress ${DURATION}ms linear forwards`, animationPlayState: hover || !seen ? 'paused' : 'running' } : undefined}
                         onAnimationEnd={k === i && playing ? () => go(i + 1) : undefined}
                       />
                     </button>

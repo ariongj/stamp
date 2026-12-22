@@ -65,8 +65,8 @@
 
 @layer base {
   html {
+    /* no global smooth scrolling: it also animates page changes and the back button (code asks for it where it helps) */
     -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
   }
   body {
     @apply bg-paper text-ink font-sans antialiased;
@@ -180,19 +180,20 @@
 /* Motion: explosion, kinetic headlines (src/site/motion)                */
 /* ------------------------------------------------------------------ */
 .burst-rays {
-  background: repeating-conic-gradient(from 3deg, var(--color-brand-500) 0deg 5deg, transparent 5deg 15deg);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 26%, rgb(0 0 0 / 0.14) 38%, rgb(0 0 0 / 0.6) 54%, #000 74%);
-  mask-image: radial-gradient(closest-side, transparent 26%, rgb(0 0 0 / 0.14) 38%, rgb(0 0 0 / 0.6) 54%, #000 74%);
+  /* always on ink: the dark middle is painted over the rays (a mask would be recomputed whenever something moves above) */
+  background:
+    radial-gradient(closest-side, var(--color-ink) 26%, rgb(from var(--color-ink) r g b / 0.86) 38%, rgb(from var(--color-ink) r g b / 0.4) 54%, transparent 74%),
+    repeating-conic-gradient(from 3deg, var(--color-brand-500) 0deg 5deg, transparent 5deg 15deg);
 }
 .blast-ring {
   position: absolute; left: 50%; top: 50%; width: 30vmax; height: 30vmax; margin: -15vmax 0 0 -15vmax;
-  border-radius: 9999px; border: 3vmax solid var(--color-brand-500); opacity: 0;
+  border-radius: 9999px; border: 0.9vmax solid var(--color-brand-500); opacity: 0;
   animation: blast-ring 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .blast-shard { position: absolute; left: 50%; top: 50%; opacity: 0; animation: blast-shard 1.25s cubic-bezier(0.12, 0.9, 0.3, 1) both; }
 @keyframes blast-ring {
-  0% { transform: scale(0); opacity: 0.95; border-width: 6vmax; }
-  100% { transform: scale(4.6); opacity: 0; border-width: 0.2vmax; }
+  0% { transform: scale(0); opacity: 0.95; }
+  100% { transform: scale(4.6); opacity: 0; }
 }
 @keyframes blast-shard {
   0% { transform: translate(0, 0) rotate(0) scale(0.4); opacity: 1; }
@@ -208,9 +209,9 @@
 .kin-slam { opacity: 0; }
 .kin-slam[data-on] { animation: kin-slam 0.5s cubic-bezier(0.2, 1.1, 0.3, 1) both; }
 @keyframes kin-slam {
-  0% { opacity: 0; transform: scale(2.7) rotate(-3deg); filter: blur(14px); }
-  60% { opacity: 1; transform: scale(0.96) rotate(0.5deg); filter: blur(0); }
-  100% { opacity: 1; transform: none; filter: none; }
+  0% { opacity: 0; transform: scale(2.7) rotate(-3deg); }
+  60% { opacity: 1; transform: scale(0.96) rotate(0.5deg); }
+  100% { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kin-rise, .kin-slam { opacity: 1; transform: none; transition: none; animation: none !important; }
@@ -222,8 +223,43 @@
   to { transform: scale(1); }
 }
 @keyframes heroprogress {
-  from { width: 0%; }
-  to { width: 100%; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Homepage categories: one panel open, the others squeezed.             */
+/* Every panel is always as big as an open one and the next panel covers */
+/* it, so opening only slides panels (no layout, no redrawing).          */
+/* ------------------------------------------------------------------ */
+.cats {
+  --gap: 6px; --c: 84px; --o: 300px;
+  position: relative; overflow: clip; /* not "hidden": tabbing to a covered panel would scroll the row */
+  height: calc((var(--n) - 1) * (var(--c) + var(--gap)) + var(--o));
+}
+.cats > li {
+  position: absolute; inset-inline: 0; top: calc(var(--i) * (var(--c) + var(--gap))); height: var(--o);
+  box-shadow: 0 calc(-1 * var(--gap)) 0 0 var(--color-paper);
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cats > li[data-after] { transform: translateY(calc(var(--o) - var(--c))); }
+.cats-photo { transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+li:not([data-open]) > a > .cats-photo { transform: translateY(calc((var(--c) - var(--o)) / 2)); }
+/* Names come from the CMS: long ones get smaller instead of being cut off (a letter is about .47em wide). */
+.cats-label { font-size: min(13vw, 60px, (100vw - 48px) / (var(--len) * 0.47)); }
+.cats-wide { font-size: min(6.4vw, 96px, (var(--o) - 48px) / (var(--len) * 0.47)); }
+.cats-tall { font-size: min(3.4vw, 52px, (min(76svh, 740px) - 48px) / (var(--len) * 0.47)); }
+.cats-label { transform-origin: 0 100%; transform: scale(0.65); transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+[data-open] .cats-label { transform: translateY(calc(var(--o) - var(--c))); }
+@media (min-width: 1024px) {
+  .cats-box { container-type: inline-size; }
+  .cats { --c: calc((100cqw - (var(--n) - 1) * var(--gap)) / (var(--n) + 4)); --o: calc(var(--c) * 5); height: min(76svh, 740px); }
+  .cats > li { inset-inline: auto; top: 0; height: 100%; width: var(--o); left: calc(var(--i) * (var(--c) + var(--gap))); box-shadow: calc(-1 * var(--gap)) 0 0 0 var(--color-paper); }
+  .cats > li[data-after] { transform: translateX(calc(var(--o) - var(--c))); }
+  li:not([data-open]) > a > .cats-photo { transform: translateX(calc((var(--c) - var(--o)) / 2)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cats > li, .cats-photo, .cats-label { transition: none; }
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, type ComponentType, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration, useLocation, type RouteObject } from 'react-router';
 import { BASENAME } from '@/lib/paths';
 import { Toaster, toast } from 'sonner';
@@ -11,27 +11,48 @@ import { defineDict } from '@/i18n';
 import { RequirePerm } from '@/admin/layout/RequirePerm';
 import type { Action, Module } from '@/lib/permissions';
 
-// Storefront pages (eager — instant navigation)
+// Storefront: the homepage right away, the other pages as files of their own, fetched as soon as the browser is idle
+// (preloadPages) — so moving around stays instant without making the first visit wait for all of them.
 import Home from '@/site/pages/Home';
-import Shop from '@/site/pages/Shop';
-import ProductPage from '@/site/pages/ProductPage';
-import CartPage from '@/site/pages/CartPage';
-import Checkout from '@/site/pages/Checkout';
-import OrderSuccess from '@/site/pages/OrderSuccess';
-import Services from '@/site/pages/Services';
-import About from '@/site/pages/About';
-import Contact from '@/site/pages/Contact';
-import Blog from '@/site/pages/Blog';
-import PostPage from '@/site/pages/PostPage';
-import CmsPageView from '@/site/pages/CmsPageView';
-import SearchPage from '@/site/pages/SearchPage';
-import Wishlist from '@/site/pages/Wishlist';
-import CollectionPage from '@/site/pages/CollectionPage';
-import OfferPage from '@/site/pages/OfferPage';
-import NotFound from '@/site/pages/NotFound';
-import QuoteListPage from '@/site/pages/QuoteListPage';
-import Drop from '@/site/pages/Drop';
-import DmDemo from '@/site/pages/DmDemo';
+
+const loaders: (() => Promise<unknown>)[] = [];
+function page<T extends ComponentType>(load: () => Promise<{ default: T }>) {
+  loaders.push(load);
+  return lazy(load);
+}
+const Shop = page(() => import('@/site/pages/Shop'));
+const ProductPage = page(() => import('@/site/pages/ProductPage'));
+const CartPage = page(() => import('@/site/pages/CartPage'));
+const Checkout = page(() => import('@/site/pages/Checkout'));
+const OrderSuccess = page(() => import('@/site/pages/OrderSuccess'));
+const Services = page(() => import('@/site/pages/Services'));
+const About = page(() => import('@/site/pages/About'));
+const Contact = page(() => import('@/site/pages/Contact'));
+const Blog = page(() => import('@/site/pages/Blog'));
+const PostPage = page(() => import('@/site/pages/PostPage'));
+const CmsPageView = page(() => import('@/site/pages/CmsPageView'));
+const SearchPage = page(() => import('@/site/pages/SearchPage'));
+const Wishlist = page(() => import('@/site/pages/Wishlist'));
+const CollectionPage = page(() => import('@/site/pages/CollectionPage'));
+const OfferPage = page(() => import('@/site/pages/OfferPage'));
+const NotFound = page(() => import('@/site/pages/NotFound'));
+const QuoteListPage = page(() => import('@/site/pages/QuoteListPage'));
+const Drop = page(() => import('@/site/pages/Drop'));
+const DmDemo = page(() => import('@/site/pages/DmDemo'));
+
+let preloaded = false;
+function preloadPages() {
+  if (preloaded) return;
+  preloaded = true;
+  const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
+  const next = () => {
+    const load = loaders.shift();
+    if (load) idle(() => void load().then(next, next));
+  };
+  const start = () => window.setTimeout(next, 1200);
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+}
 
 // CMS (lazy — separate bundle)
 const AdminLayout = lazy(() => import('@/admin/layout/AdminLayout'));
@@ -118,6 +139,9 @@ function Root() {
   useLayoutEffect(() => setAdminTheme(admin), [admin]);
   useEffect(() => applyBrand(brand), [brand]);
   useEffect(() => startCrossTabSync(), []);
+  useEffect(() => {
+    if (!admin) preloadPages();
+  }, [admin]);
   // A language switched off in Settings (e.g. Serbian) falls back to Albanian, the shop's main language
   const languages = useDb((s) => s.settings.languages);
   const lang = useUi((s) => s.lang);

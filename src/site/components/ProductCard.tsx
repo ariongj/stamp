@@ -50,7 +50,7 @@ export function SoldOutStamp({ className, size = 'md' }: { className?: string; s
   return (
     <span
       className={cn(
-        'stamp bg-paper/85 backdrop-blur-[1px] [box-shadow:inset_0_0_0_2px_rgb(245_244_240/0.9),inset_0_0_0_3px_currentColor]',
+        'stamp bg-paper/90 [box-shadow:inset_0_0_0_2px_rgb(245_244_240/0.9),inset_0_0_0_3px_currentColor]',
         size === 'lg' ? 'px-4 py-2 text-[1.35rem]' : 'px-3 py-1.5 text-[1rem]',
         className,
       )}

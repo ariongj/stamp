@@ -54,16 +54,16 @@ export function Breadcrumbs({ items, tone = 'dark' }: { items: { label: string; 
   const all = [{ label: t('home'), to: '/' }, ...items];
   const light = tone === 'light';
   return (
-    <nav aria-label={tc('breadcrumb')} className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-[0.16em]', light ? 'text-white/50' : 'text-muted')}>
+    <nav aria-label={tc('breadcrumb')} className={cn('flex min-w-0 items-center gap-x-2 whitespace-nowrap text-[11px] font-bold uppercase leading-[17px] tracking-[0.16em]', light ? 'text-white/50' : 'text-muted')}>
       {all.map((it, i) => (
-        <span key={i} className="inline-flex items-center gap-2">
+        <span key={i} className={cn('inline-flex items-center gap-2', i === all.length - 1 ? 'min-w-0' : 'shrink-0')}>
           {i > 0 && <span aria-hidden className="opacity-50">/</span>}
           {it.to && i < all.length - 1 ? (
             <Link to={it.to} className={cn('transition-colors', light ? 'hover:text-white' : 'hover:text-ink')}>
               {it.label}
             </Link>
           ) : (
-            <span className={light ? 'text-white' : 'text-ink'}>{it.label}</span>
+            <span className={cn('truncate', light ? 'text-white' : 'text-ink')}>{it.label}</span>
           )}
         </span>
       ))}

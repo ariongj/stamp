@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
-import { useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Copy, Phone } from 'lucide-react';
 import type { HomeSection, Product } from '@/lib/types';
 import { Accent, Accordion, Img, Reveal } from '@/components/ui/misc';
@@ -176,45 +176,41 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
           }
         />
       </div>
-      <ul ref={list} className="mt-8 flex flex-col gap-1.5 px-1.5 sm:mt-12 lg:h-[min(76svh,740px)] lg:flex-row">
-        {cats.map((c, i) => {
-          const n = products.filter((p) => p.categoryId === c.id).length;
-          const on = i === open;
-          return (
-            <li
-              key={c.id}
-              onMouseEnter={() => setOpen(i)}
-              onFocus={() => setOpen(i)}
-              className={cn('min-w-0 transition-[flex-grow,height] duration-700 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none max-lg:h-[84px] lg:basis-0', on ? 'max-lg:h-[300px] lg:grow-[5]' : 'lg:grow')}
-            >
-              <Link to={`/proizvodi/${c.slug}`} className="group relative block h-full overflow-hidden bg-ink text-white">
-                <Img
-                  src={c.image}
-                  alt=""
-                  className={cn('absolute inset-0 h-full w-full object-cover transition-[transform,filter,opacity] duration-1000 ease-[cubic-bezier(.16,1,.3,1)] lg:left-1/2 lg:w-[max(100%,46vw)] lg:max-w-none lg:-translate-x-1/2', on ? 'scale-100' : 'scale-110 brightness-[.55]')}
-                />
-                <span className={cn('absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500', !on && 'opacity-60')} />
-                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-6">
-                  <h3
-                    className={cn(
-                      'display whitespace-nowrap text-white transition-[font-size] duration-700 ease-[cubic-bezier(.16,1,.3,1)]',
-                      on ? 'text-[52px] sm:text-[72px] lg:text-[min(6.4vw,96px)]' : 'text-[34px] sm:text-[44px] lg:text-[min(3.4vw,52px)] lg:rotate-180 lg:[writing-mode:vertical-rl]',
-                    )}
-                  >
+      <div className="cats-box mt-8 px-1.5 sm:mt-12">
+        <ul ref={list} className="cats" style={{ ['--n' as string]: cats.length }}>
+          {cats.map((c, i) => {
+            const n = products.filter((p) => p.categoryId === c.id).length;
+            const on = i === open;
+            return (
+              <li key={c.id} style={{ ['--i' as string]: i, ['--len' as string]: l(c.name).length }} data-open={on || undefined} data-after={i > open || undefined} onMouseEnter={() => setOpen(i)} onFocus={() => setOpen(i)}>
+                <Link to={`/proizvodi/${c.slug}`} className="group relative block h-full overflow-hidden bg-ink text-white">
+                  <span className="cats-photo absolute inset-0">
+                    <Img src={c.image} alt="" className="h-full w-full object-cover" />
+                  </span>
+                  <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
+                  <span className={cn('absolute inset-0 bg-ink/50 transition-opacity duration-500', on && 'opacity-0')} />
+                  <h3 className="sr-only">{l(c.name)}</h3>
+                  <span aria-hidden className="cats-label display absolute left-4 top-0 flex h-[84px] items-end whitespace-nowrap pb-4 sm:left-6 lg:hidden">
                     {l(c.name)}
-                  </h3>
-                  <span className={cn('flex shrink-0 items-center gap-3 pb-1 transition-opacity duration-300', on ? 'delay-200' : 'opacity-0 max-lg:hidden')}>
-                    <span className="text-[12px] font-bold uppercase tracking-[0.14em] max-sm:hidden">{h(pluralOne(n, lang) ? 'pieceOne' : 'pieceMany', { n })}</span>
-                    <span className="grid h-12 w-12 place-items-center bg-brand-500 text-ink transition-transform duration-300 group-hover:-rotate-45">
-                      <ArrowRight className="h-6 w-6" />
+                  </span>
+                  <span aria-hidden className={cn('cats-wide display absolute bottom-6 left-6 hidden whitespace-nowrap transition-opacity duration-300 lg:block', on ? 'delay-150' : 'opacity-0')}>
+                    {l(c.name)}
+                  </span>
+                  <span aria-hidden className={cn('cats-tall display absolute bottom-6 left-6 hidden rotate-180 whitespace-nowrap transition-opacity duration-300 [writing-mode:vertical-rl] lg:block', on ? 'opacity-0' : 'delay-150')}>
+                    {l(c.name)}
+                  </span>
+                  <span className={cn('absolute right-0 top-0 flex items-center p-4 transition-opacity duration-300 sm:p-6', on ? 'delay-200' : 'opacity-0')}>
+                    <span className="grid h-12 place-items-center bg-ink/80 px-4 text-[12px] font-bold uppercase tracking-[0.14em] max-sm:hidden">{h(pluralOne(n, lang) ? 'pieceOne' : 'pieceMany', { n })}</span>
+                    <span className="grid h-12 w-12 place-items-center bg-brand-500 text-ink">
+                      <ArrowRight className="h-6 w-6 transition-transform duration-300 group-hover:-rotate-45" />
                     </span>
                   </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -718,13 +714,14 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
   const hero = useDb((s) => s.home.find((x) => x.type === 'hero'));
   const pieces = (hero?.type === 'hero' ? hero.data.slides.map((x) => x.pieces ?? []).find((x) => x.length > 0) : undefined) ?? [];
   const ref = useRef<HTMLElement>(null);
+  const seen = useInView(ref);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 90%', 'center center'] });
   const back = useTransform(scrollYProgress, (p) => 1.1 * (1 - p));
   return (
     <section id="kerkesa" ref={ref} className="relative isolate scroll-mt-28 overflow-hidden bg-ink text-white">
       <Rays still={still} className="-z-20 opacity-60" />
       {pieces.length > 0 ? (
-        <Burst pieces={pieces.slice(0, 6)} burstKey="cta" progress={back} still={still} className="-z-10" />
+        <Burst pieces={pieces.slice(0, 6)} burstKey="cta" progress={back} still={still} paused={!seen} className="-z-10" />
       ) : (
         data.image && <Img src={data.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40!" />
       )}

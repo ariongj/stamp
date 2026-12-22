@@ -15,6 +15,18 @@ if (BRAND_CHANGED) {
   else useDb.persist.onFinishHydration(apply);
 }
 
+// A tab that was open during an update asks for page files that no longer exist: load the new version (once).
+window.addEventListener('vite:preloadError', (e) => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('reloaded') ?? 0) < 20_000) return;
+    sessionStorage.setItem('reloaded', String(Date.now()));
+  } catch {
+    return;
+  }
+  e.preventDefault();
+  window.location.reload();
+});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

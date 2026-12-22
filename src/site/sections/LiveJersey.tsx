@@ -136,7 +136,7 @@ export function LiveJersey({ jerseys, eyebrow, title, subtitle, allHref }: { jer
           </div>
 
           <div className="relative max-lg:order-first" onPointerMove={tilt} onPointerLeave={() => (rx.set(0), ry.set(0))} style={{ perspective: 1100 }}>
-            <motion.div style={still ? undefined : { rotateX: rx, rotateY: ry }} className="mx-auto w-full max-w-[600px] [transform-style:preserve-3d]">
+            <motion.div style={still ? undefined : { rotateX: rx, rotateY: ry }} className="mx-auto w-full max-w-[600px] will-change-transform">
               <motion.div key={p.id} initial={still ? false : { scale: 0.55, rotate: -14, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 150, damping: 13 }}>
                 <JerseyPreview product={p} name={name} number={number} cut className="aspect-[4/5] w-full" />
               </motion.div>

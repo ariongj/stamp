@@ -1,12 +1,15 @@
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react';
 import { asset } from '@/lib/paths';
-import { cn } from '@/lib/utils';
+import { cn, thumb } from '@/lib/utils';
 
 /**
  * Garments exploding out of the middle of a stage.
  * They burst out on load and on every slide change, drift with the pointer, and fly past the camera while the page
  * scrolls. Positions are % of the stage (from its centre), sizes % of √(width × height), so one layout fits any window.
+ *
+ * Keep it cheap, phones draw this 60 times a second: moving elements have their own layer (will-change) and hold a still
+ * picture; shadows and other filters sit on the picture inside, never on the element that moves.
  */
 interface Slot {
   x: number;
@@ -53,16 +56,44 @@ function useSize(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setSize({ w: el.clientWidth, h: el.clientHeight });
-    read();
-    const ro = new ResizeObserver(read);
+    // The observer reports the size by itself right after the first layout; asking here would force that layout early.
+    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }));
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
   return size;
 }
 
-function Piece({ src, slot, w, h, i, progress, mx, my, still }: { src: string; slot: Slot; w: number; h: number; i: number; progress: MotionValue<number>; mx: MotionValue<number>; my: MotionValue<number>; still: boolean }) {
+/** True on a device that cannot keep up (no graphics chip, very old phone): the garments then stand still. */
+let slowDevice: boolean | undefined;
+function useSlowDevice(off: boolean) {
+  const [slow, setSlow] = useState(!!slowDevice);
+  useEffect(() => {
+    if (off || slowDevice !== undefined) return;
+    let frame = 0;
+    let n = 0;
+    let first = 0;
+    const count = (t: number) => {
+      if (document.hidden) return;
+      first ||= t;
+      if (n++ < 60) {
+        frame = requestAnimationFrame(count);
+        return;
+      }
+      slowDevice = (t - first) / 60 > 28;
+      setSlow(slowDevice);
+    };
+    // once the page has settled after loading and the first explosion
+    const id = window.setTimeout(() => (frame = requestAnimationFrame(count)), 3500);
+    return () => {
+      window.clearTimeout(id);
+      cancelAnimationFrame(frame);
+    };
+  }, [off]);
+  return slow;
+}
+
+function Piece({ src, slot, w, h, i, progress, mx, my, still, paused }: { src: string; slot: Slot; w: number; h: number; i: number; progress: MotionValue<number>; mx: MotionValue<number>; my: MotionValue<number>; still: boolean; paused?: boolean }) {
   const dx = (slot.x / 100) * w;
   const dy = (slot.y / 100) * h;
   const width = (slot.size / 100) * Math.sqrt(w * h);
@@ -73,23 +104,45 @@ function Piece({ src, slot, w, h, i, progress, mx, my, still }: { src: string; s
   return (
     <motion.div style={still ? { x: dx, y: dy } : { x, y, scale }} className="absolute left-1/2 top-1/2 will-change-transform">
       <motion.div
+        className={cn(!still && 'will-change-transform')}
         initial={still ? false : { x: -dx, y: -dy, scale: 0.05, rotate: slot.rotate - 100 * Math.sign(slot.x || 1), opacity: 0 }}
         animate={{ ...rest, transition: { type: 'spring', stiffness: 95, damping: 11, mass: 0.85, delay: 0.12 + i * 0.03, opacity: { duration: 0.12, delay: 0.12 + i * 0.03 } } }}
         exit={still ? undefined : { x: dx * 1.1, y: dy * 1.1, scale: 1.8, rotate: slot.rotate * 2.6, opacity: 0, transition: { duration: 0.42, ease: [0.55, 0, 1, 0.45] } }}
       >
         <div className="-translate-x-1/2 -translate-y-1/2">
-          <img
-            src={asset(src)}
-            alt=""
-            draggable={false}
-            decoding="async"
-            className={cn('h-auto max-w-none select-none', !still && 'animate-float')}
-            style={{ width, animationDelay: `${-i * 1.3}s`, animationDuration: `${7 + (i % 3) * 1.4}s`, filter: `drop-shadow(0 ${10 + slot.depth * 26}px ${14 + slot.depth * 22}px rgb(0 0 0 / .5)) brightness(${0.72 + slot.depth * 0.3})` }}
-          />
+          <div className={cn(!still && 'animate-float')} style={{ animationDelay: `${-i * 1.3}s`, animationDuration: `${7 + (i % 3) * 1.4}s`, animationPlayState: paused ? 'paused' : undefined }}>
+            <img
+              {...cutout(src)}
+              alt=""
+              draggable={false}
+              decoding="async"
+              className="h-auto max-w-none select-none"
+              style={{ width, filter: `drop-shadow(0 ${10 + slot.depth * 26}px ${14 + slot.depth * 22}px rgb(0 0 0 / .5)) brightness(${0.72 + slot.depth * 0.3})` }}
+            />
+          </div>
         </div>
       </motion.div>
     </motion.div>
   );
+}
+
+/** Phones get the small file (<name>-sm.webp, 420 px for garments, 720 px for people). */
+function cutout(src: string, person?: boolean) {
+  const small = thumb(src);
+  // people: the same values as the preload in index.html
+  return { sizes: `(max-width: 1023px) 140px, ${person ? 1000 : 420}px`, srcSet: small === src ? undefined : `${asset(small)} 420w, ${asset(src)} 1000w`, src: asset(src) };
+}
+
+/** Fetches the pictures of an explosion that comes next. */
+export function preloadBurst(pieces: string[], model?: string) {
+  const fetch = ({ sizes, srcSet, src }: ReturnType<typeof cutout>) => {
+    const img = new Image();
+    img.sizes = sizes;
+    if (srcSet) img.srcset = srcSet;
+    img.src = src;
+  };
+  pieces.filter(Boolean).forEach((s) => fetch(cutout(s)));
+  if (model) fetch(cutout(model, true));
 }
 
 /** The person: jumps up out of the blast, leans with the pointer and comes closer while the page scrolls. */
@@ -99,24 +152,29 @@ function Model({ src, progress, mx, my, still }: { src: string; progress: Motion
   const scale = useTransform(progress, [0, 1], [1, 1.22]);
   return (
     <motion.div style={still ? undefined : { x, y, scale }} className="absolute inset-x-0 bottom-0 top-[4%] origin-bottom will-change-transform">
-      <motion.img
-        src={asset(src)}
-        alt=""
-        draggable={false}
-        fetchPriority="high"
+      <motion.div
         initial={still ? false : { y: '55%', scale: 0.55, rotate: -7, opacity: 0 }}
         animate={{ y: '0%', scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 120, damping: 14, mass: 0.9, delay: 0.06, opacity: { duration: 0.12, delay: 0.06 } } }}
         exit={still ? undefined : { y: '30%', scale: 1.35, opacity: 0, transition: { duration: 0.34, ease: [0.55, 0, 1, 0.45] } }}
-        className="h-full w-full origin-bottom select-none object-contain object-bottom"
-        style={{ filter: 'drop-shadow(0 24px 40px rgb(0 0 0 / .55))' }}
-      />
+        className="h-full w-full origin-bottom will-change-transform"
+      >
+        <img
+          {...cutout(src, true)}
+          alt=""
+          draggable={false}
+          fetchPriority="high"
+          className="h-full w-full select-none object-contain object-bottom"
+          style={{ filter: 'drop-shadow(0 24px 40px rgb(0 0 0 / .55))' }}
+        />
+      </motion.div>
     </motion.div>
   );
 }
 
-export function Burst({ pieces, model, burstKey, progress, still, className }: { pieces: string[]; model?: string; burstKey: string; progress?: MotionValue<number>; still: boolean; className?: string }) {
+export function Burst({ pieces, model, burstKey, progress, still, paused, className }: { pieces: string[]; model?: string; burstKey: string; progress?: MotionValue<number>; still: boolean; /** out of sight: stop floating */ paused?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { w, h } = useSize(ref);
+  const slow = useSlowDevice(still || !!paused);
   const zero = useMotionValue(0);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
@@ -141,7 +199,7 @@ export function Burst({ pieces, model, burstKey, progress, still, className }: {
         <AnimatePresence>
           <motion.div key={burstKey} className="absolute inset-0" exit={{ transition: { duration: 0.45 } }}>
             {pieces.slice(0, slots.length).map((src, i) => (
-              <Piece key={`${i}${src}`} src={src} slot={slots[i]} w={w} h={h} i={i} progress={progress ?? zero} mx={mx} my={my} still={still} />
+              <Piece key={`${i}${src}`} src={src} slot={slots[i]} w={w} h={h} i={i} progress={progress ?? zero} mx={mx} my={my} still={still} paused={paused || slow} />
             ))}
             {model && <Model src={model} progress={progress ?? zero} mx={mx} my={my} still={still} />}
           </motion.div>
@@ -162,39 +220,40 @@ export function Star({ burstKey, still, className }: { burstKey: string; still: 
       }).join(' ');
     return [star(17, 56, 0.2), star(15, 44, 1.1)];
   }, []);
+  const box = useRef<HTMLDivElement>(null);
   const pop = (delay: number, rotate: number) => ({
     initial: still ? (false as const) : { scale: 0, rotate: rotate - 50 },
     animate: { scale: 1, rotate, transition: { type: 'spring' as const, stiffness: 160, damping: 12, delay } },
+    // done: no layer of its own any more
+    onAnimationComplete: () => box.current?.querySelectorAll('svg').forEach((s) => (s.style.willChange = 'auto')),
   });
   return (
-    <div aria-hidden key={burstKey} className={cn('pointer-events-none absolute inset-0 grid place-items-center', className)}>
-      <svg viewBox="0 0 200 200" className="absolute h-[118%] max-w-none animate-none" style={{ width: 'auto' }}>
-        <motion.polygon points={big} fill="var(--color-brand-500)" style={{ transformOrigin: '100px 100px' }} {...pop(0, 0)} />
-        <motion.polygon points={small} fill="#fff" fillOpacity={0.14} style={{ transformOrigin: '100px 100px' }} {...pop(0.08, 8)} />
-      </svg>
+    <div ref={box} aria-hidden key={burstKey} className={cn('pointer-events-none absolute inset-0 grid place-items-center', className)}>
+      {/* two layers that only turn and grow: redrawing the shape itself on every frame would be slow */}
+      <motion.svg viewBox="0 0 200 200" className="absolute h-[118%] w-auto max-w-none will-change-transform" {...pop(0, 0)}>
+        <polygon points={big} fill="var(--color-brand-500)" />
+      </motion.svg>
+      <motion.svg viewBox="0 0 200 200" className="absolute h-[118%] w-auto max-w-none will-change-transform" {...pop(0.08, 8)}>
+        <polygon points={small} fill="#fff" fillOpacity={0.14} />
+      </motion.svg>
     </div>
   );
 }
 
-/** Rays in the shop's colour behind the explosion; the middle stays black, so the headline reads on ink. */
+/**
+ * Rays in the shop's colour behind the explosion; the middle stays black, so the headline reads on ink. A still picture on
+ * purpose: turning a surface this big costs more than everything else on the page together.
+ */
 export function Rays({ still, className }: { still: boolean; className?: string }) {
   return (
     <div aria-hidden className={cn('pointer-events-none absolute inset-0', className)}>
-      <motion.div
-        initial={still ? false : { scale: 0.2, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-        className="absolute left-1/2 top-1/2 h-[180vmax] w-[180vmax]"
-        style={{ x: '-50%', y: '-50%' }}
-      >
-        <div className={cn('burst-rays absolute inset-0', !still && 'animate-[spin_140s_linear_infinite]')} />
-      </motion.div>
+      <div className={cn('burst-rays absolute left-1/2 top-1/2 -ml-[90vmax] -mt-[90vmax] h-[180vmax] w-[180vmax]', !still && 'animate-fade-in')} />
     </div>
   );
 }
 
 /** One-shot shockwave and shards, replayed on every change of `burstKey`. */
-export function Blast({ burstKey, count = 30 }: { burstKey: string; count?: number }) {
+export function Blast({ burstKey, count = window.innerWidth < 640 ? 16 : 30 }: { burstKey: string; count?: number }) {
   const shards = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
@@ -204,6 +263,12 @@ export function Blast({ burstKey, count = 30 }: { burstKey: string; count?: numb
       }),
     [count],
   );
+  const [over, setOver] = useState('');
+  useEffect(() => {
+    const id = window.setTimeout(() => setOver(burstKey), 1600);
+    return () => window.clearTimeout(id);
+  }, [burstKey]);
+  if (over === burstKey) return null;
   return (
     <div key={burstKey} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden">
       <span className="blast-ring" />

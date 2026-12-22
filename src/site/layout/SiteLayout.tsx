@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { LayoutDashboard } from 'lucide-react';
 import { Header } from './Header';
@@ -24,7 +24,7 @@ function DemoBadge() {
   return (
     <Link
       to="/admin"
-      className={`group fixed bottom-4 left-4 z-30 ${TOOL_PAGE.test(pathname) ? 'max-lg:hidden ' : ''} flex items-center gap-2.5 rounded-full bg-ink/90 py-1.5 pl-1.5 pr-4 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 backdrop-blur transition-all hover:bg-ink`}
+      className={`group fixed bottom-4 left-4 z-30 ${TOOL_PAGE.test(pathname) ? 'max-lg:hidden ' : ''} flex items-center gap-2.5 rounded-full bg-ink/90 py-1.5 pl-1.5 pr-4 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 transition-colors hover:bg-ink`}
     >
       <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-600">
         <LayoutDashboard className="h-3.5 w-3.5" />
@@ -67,7 +67,10 @@ export function SiteLayout() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <Outlet />
+        {/* header and footer stay while a page's own file arrives */}
+        <Suspense fallback={<div className="min-h-svh" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <CartDrawer />
