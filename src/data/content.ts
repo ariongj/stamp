@@ -112,11 +112,17 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Projects — a streetwear shop has no project gallery                 */
+/* Lookbook                                                            */
 /* ------------------------------------------------------------------ */
-// The /projekti route redirects to /o-nama and the CMS hides the screen; the list stays empty so an
-// old export or a re-enabled module still has a valid (empty) source.
-export const PROJECTS: Project[] = [];
+// The big photos of the homepage lookbook. The dots (`hotspots`, in % of the photo) open the piece you see.
+const look = (id: string, title: L10n, image: string, hotspots: Project['hotspots']): Project => ({ id: `look-${id}`, title, location: '', year: new Date().getFullYear(), tags: [], summary: T('', '', ''), image, featured: true, hotspots });
+export const PROJECTS: Project[] = [
+  look('sunday', T('Nedelja', 'E diel', 'Sunday'), '/images/look/sunday.webp', [{ x: 60, y: 27, productId: 'p-106' }]),
+  look('frost', T('Prvi mraz', 'Ngrica e parë', 'First frost'), '/images/look/frost.webp', [{ x: 30, y: 45, productId: 'p-212' }]),
+  look('citrus', T('Vitamin C', 'Vitamina C', 'Vitamin C'), '/images/look/citrus.webp', [{ x: 50, y: 68, productId: 'p-520' }]),
+  look('denim', T('Teksas', 'Xhins', 'Denim days'), '/images/look/denim.webp', [{ x: 60, y: 60, productId: 'p-214' }]),
+  look('smoke', T('Pun gas', 'Gaz në fund', 'Full throttle'), '/images/look/smoke.webp', [{ x: 52, y: 80, productId: 'p-510' }]),
+];
 
 /* ------------------------------------------------------------------ */
 /* CMS pages                                                           */
@@ -233,7 +239,7 @@ Ako si između dve veličine i voliš opušteniji izgled, uzmi veću. Za uži kr
 Dresovi obično stoje bliže telu. Ko ih nosi uz farmerke ili preko majice, često uzima broj veće.
 
 ## Oversize
-Oversize komadi (npr. Terrace Polo ili teški hoodie) su namerno širokog kroja — uzmi svoju uobičajenu veličinu.
+Oversize komadi (npr. Contrast Stitch Tee ili teški hoodie) su namerno širokog kroja — uzmi svoju uobičajenu veličinu.
 
 ## I dalje nisi siguran?
 Piši nam u DM visinu, težinu i kako voliš da ti stoji — pomoći ćemo ti da izabereš.`,
@@ -261,7 +267,7 @@ Nëse je mes dy madhësive dhe të pëlqen pamja më e lirshme, merr më të mad
 Fanellat zakonisht rrinë më afër trupit. Kush i vesh me xhinse ose mbi një bluzë, shpesh merr një numër më të madh.
 
 ## Oversize
-Pjesët oversize (p.sh. Terrace Polo ose hoodie i rëndë) janë me prerje të gjerë qëllimisht — merr madhësinë tënde të zakonshme.
+Pjesët oversize (p.sh. Contrast Stitch Tee ose hoodie i rëndë) janë me prerje të gjerë qëllimisht — merr madhësinë tënde të zakonshme.
 
 ## Ende s’je i sigurt?
 Na shkruaj në DM gjatësinë, peshën dhe si të pëlqen të të rrijë — të ndihmojmë ta zgjedhësh.`,
@@ -289,7 +295,7 @@ Between two sizes and like a looser look? Take the bigger one. For a closer fit,
 Jerseys usually sit close to the body. If you wear them with jeans or over a tee, many people go one size up.
 
 ## Oversize
-Oversize pieces (e.g. the Terrace Polo or the heavy hoodie) are cut wide on purpose — take your usual size.
+Oversize pieces (e.g. the Contrast Stitch Tee or the heavy hoodie) are cut wide on purpose — take your usual size.
 
 ## Still not sure?
 DM us your height, weight and how you like things to fit — we'll help you choose.`,
@@ -495,7 +501,7 @@ An elastic waist and drawcord forgive a small difference; the length doesn't. If
 
 > Not sure? DM us your height, weight and the model you're looking at — we'll tell you what we'd pick.`,
       ),
-      cover: '/images/p/105-1.webp',
+      cover: '/images/hero/coats.webp',
       tag: T('Vodič', 'Udhëzues', 'Guide'),
       author: AUTHOR,
       readMinutes: 3,
@@ -568,7 +574,7 @@ For many people a retro jersey is a memory: the first big match they watched, th
 ## In the shop
 The whole Archive line is in the [Retro](/kolekcija/retro) collection — with a name & number print if you like.`,
       ),
-      cover: '/images/p/410-1.webp',
+      cover: '/images/hero/night.webp',
       tag: T('Dresovi', 'Fanella', 'Jerseys'),
       author: AUTHOR,
       readMinutes: 3,
@@ -638,7 +644,7 @@ Some pieces have no published price. Message us and we'll confirm the price and 
 ## Delivery and payment
 We ship to Kosovo, Albania and North Macedonia and you pay when the parcel arrives. Example delivery fees are on the [Delivery & payment](/stranica/dergesa) page.`,
       ),
-      cover: '/images/hero/bestsellers.webp',
+      cover: '/images/hero/rack.webp',
       tag: T('Porudžbina', 'Porosia', 'Ordering'),
       author: AUTHOR,
       readMinutes: 2,

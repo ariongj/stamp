@@ -71,7 +71,7 @@ export function Slogans({ className }: { className?: string }) {
 }
 
 /** Ink closing band: Instagram DM first, New Drop second. */
-export function DmBand({ className, image = '/images/hero/bestsellers.webp' }: { className?: string; image?: string }) {
+export function DmBand({ className, image = '/images/hero/coats.webp' }: { className?: string; image?: string }) {
   const c = useDict(C);
   const t = useDict(site);
   const settings = useSettings();

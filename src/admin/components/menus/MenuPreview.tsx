@@ -125,7 +125,7 @@ function DesktopPreview({ nodes }: { nodes: NavNode[] }) {
           ))}
           {promo && (
             <div title={promo.to} className="relative col-span-2 mt-1 h-[68px] overflow-hidden rounded-lg bg-ink">
-              <img src={thumb(promo.entity?.image ?? '/images/hero/crew.webp')} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+              <img src={thumb(promo.entity?.image ?? '/images/hero/smoke.webp')} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
               <div className="absolute inset-0 bg-gradient-to-r from-ink/85 to-transparent" />
               <div className="relative flex h-full flex-col justify-center px-3 text-white">
                 <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-brand-200">{l(promo.label)}</span>

@@ -33,7 +33,7 @@ export const DEFAULT_THEME = (phone = ''): StoreTheme => ({
   logoSize: 44,
   font: 'classic',
   density: 'comfortable',
-  shareImage: '/images/hero/crew.webp',
+  shareImage: '/images/hero/smoke.webp',
   maintenance: {
     on: false,
     message: {

@@ -71,7 +71,7 @@ export function Gallery({
   return (
     <div className={className}>
       <div className="group/gal relative -mx-4 sm:mx-0">
-        <div ref={track} onScroll={onScroll} className="no-scrollbar flex aspect-square snap-x snap-mandatory overflow-x-auto overflow-y-hidden bg-sand sm:rounded-md">
+        <div ref={track} onScroll={onScroll} className="no-scrollbar flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto overflow-y-hidden bg-sand sm:rounded-md">
           {list.map((src, i) => (
             <button key={src + i} type="button" onClick={() => src && setLightbox(i)} aria-label={t('zoom')} className="relative h-full w-full shrink-0 snap-center lg:cursor-zoom-in">
               {src && <Img src={src} eager={i === 0} alt={i === 0 ? alt : ''} className="absolute inset-0 h-full w-full object-cover" />}
@@ -141,7 +141,7 @@ export function Gallery({
               onClick={() => go(i)}
               aria-label={`${i + 1} / ${list.length}`}
               aria-current={i === index && !showPreview}
-              className={cn('relative aspect-square w-[72px] overflow-hidden rounded-sm bg-sand transition sm:w-20', i === index && !(preview && showPreview) ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-60 hover:opacity-100')}
+              className={cn('relative aspect-[4/5] w-[64px] overflow-hidden rounded-sm bg-sand transition sm:w-[76px]', i === index && !(preview && showPreview) ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-60 hover:opacity-100')}
             >
               {src && <Img src={src} small alt="" className="absolute inset-0 h-full w-full object-cover" />}
             </button>
@@ -206,7 +206,7 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
                 else if (info.offset.x > 60) step(-1);
               }}
             >
-              {images[index] && <img src={images[index]} alt={alt} draggable={false} className="aspect-square max-h-full max-w-full bg-sand object-contain select-none" />}
+              {images[index] && <img src={images[index]} alt={alt} draggable={false} className="max-h-full max-w-full bg-sand object-contain select-none" />}
             </motion.div>
           </AnimatePresence>
           {n > 1 && (

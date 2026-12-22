@@ -183,17 +183,17 @@ function CartActions({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => b
         >
           <AnimatePresence mode="wait" initial={false}>
             {justAdded ? (
-              <motion.span key="ok" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} className="inline-flex items-center gap-2">
+              <motion.span key="ok" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0, transition: { duration: 0.06 } }} transition={{ duration: 0.14, ease: 'easeOut' }} className="inline-flex items-center gap-2">
                 <Check className="h-5 w-5" strokeWidth={2.6} /> {t('addedShort')}
               </motion.span>
             ) : ready ? (
-              <motion.span key="add" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} className="inline-flex min-w-0 items-center gap-2">
+              <motion.span key="add" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0, transition: { duration: 0.06 } }} transition={{ duration: 0.14, ease: 'easeOut' }} className="inline-flex min-w-0 items-center gap-2">
                 <ShoppingBag className="h-[18px] w-[18px] shrink-0 max-[400px]:hidden" />
                 <span className="truncate">{t('addToCart')}</span>
                 <span className="hidden font-semibold tabular-nums text-paper/60 sm:inline">· {eur(total, lang, cfg.total)}</span>
               </motion.span>
             ) : (
-              <motion.span key="size" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} className="truncate">
+              <motion.span key="size" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0, transition: { duration: 0.06 } }} transition={{ duration: 0.14, ease: 'easeOut' }} className="truncate">
                 {t('chooseSize')}
               </motion.span>
             )}

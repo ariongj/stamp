@@ -69,7 +69,7 @@ export interface Product {
   stock: number;
   images: string[];
   /** Jerseys: photo of the unprinted back + print colours, for the live name & number preview */
-  printBack?: { image: string; ink: string; line?: string };
+  printBack?: { image: string; ink: string; line?: string; /** the same back with a transparent background (homepage jersey) */ cut?: string };
   options: ProductOption[];
   specs: ProductSpec[];
   /** Installation offered as an add-on, priced per unit (per m² for m2 products) */
@@ -335,6 +335,8 @@ export interface Project {
   summary: L10n;
   image: string;
   featured: boolean;
+  /** Lookbook: tappable points on the photo (x/y in % of the picture) that open a product */
+  hotspots?: { x: number; y: number; productId: string }[];
 }
 
 export interface MediaItem {
@@ -354,7 +356,12 @@ export interface Cta { label: L10n; href: string }
 
 export interface HeroSlide {
   id: string;
+  /** Full-width photo (also the picture used in the CMS lists) */
   image: string;
+  /** Cut-out garments (transparent background) that explode out of the middle; without them the photo fills the hero */
+  pieces?: string[];
+  /** Cut-out person in the shop's clothes, in front of the explosion; the headline then moves to the left */
+  model?: string;
   eyebrow: L10n;
   title: L10n;
   subtitle: L10n;

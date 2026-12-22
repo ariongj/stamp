@@ -1,5 +1,5 @@
 // Add / edit one field of a content model: type picker, label (ME/SQ/EN), API key, rules and validation preview.
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Check, Lock, ShieldCheck, Trash2 } from 'lucide-react';
 import { Modal } from '@/components/ui/Overlay';
 import { Button } from '@/components/ui/Button';
@@ -275,13 +275,14 @@ export function FieldEditor({
 }
 
 function RuleRow({ label, hint, checked, onChange, disabled }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  const id = useId();
   return (
     <div className={cn('flex items-start justify-between gap-3 rounded-lg p-3 ring-1 ring-inset ring-line', disabled && 'bg-canvas/60')}>
       <div className="min-w-0">
-        <div className={cn('text-[13.5px] font-semibold', disabled ? 'text-muted' : 'text-ink')}>{label}</div>
+        <div id={id} className={cn('text-[13.5px] font-semibold', disabled ? 'text-muted' : 'text-ink')}>{label}</div>
         <div className="mt-0.5 text-[12px] leading-snug text-muted">{hint}</div>
       </div>
-      <Switch checked={checked} onChange={onChange} size="sm" disabled={disabled} />
+      <Switch checked={checked} onChange={onChange} size="sm" disabled={disabled} labelledBy={id} />
     </div>
   );
 }

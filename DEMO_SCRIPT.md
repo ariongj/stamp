@@ -6,8 +6,8 @@
 3. Press **Rivendos demon** so the orders are dated today.
 
 **1. It is already their shop (2 min)**
-Start on the homepage with their name in the logo, the menu and the huge footer. Scroll through New Drop, the countdown
-and the bestsellers. Then open it on a phone.
+Start on the homepage with their name in the logo, the menu and the huge footer. Reload once so they see the clothes
+explode, then scroll slowly: they fly past the camera. Tap a dot in the lookbook. Then open it on a phone.
 
 **2. The jersey (2 min)**
 Dresa → *Archive 07 Jersey — Cream* → tick **Shto emër & numër** and type the client's surname and number. It prints on

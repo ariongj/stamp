@@ -9,15 +9,15 @@ import {
 } from './cms';
 
 /** Bump to force every browser to reload fresh demo data. */
-export const DB_VERSION = 11;
+export const DB_VERSION = 12;
 
 /** Bundled graphics exposed in the CMS media library (product photos are added from the catalogue). */
 const IMAGE_PATHS = [
-  'hero/crew', 'hero/bestsellers',
+  'hero/smoke', 'hero/rack', 'hero/coats', 'hero/night', 'hero/kick', 'look/sunday', 'look/frost', 'look/citrus', 'look/denim', 'look/smoke', 'look/kick', 'cut/model-puffer', 'cut/model-smoke', 'cut/model-ten',
 ];
 
 // Folder keys are the ids MediaDrawer's FOLDER_LABELS translates (sq: Hero · Të tjera · Kategoritë · Produktet).
-const FOLDER: Record<string, string> = { hero: 'Hero', misc: 'Ostalo', cat: 'Kategorije', p: 'Proizvodi' };
+const FOLDER: Record<string, string> = { hero: 'Hero', look: 'Lookbook', cut: 'Hero', misc: 'Ostalo', cat: 'Kategorije', p: 'Proizvodi' };
 
 function buildMedia(productImages: string[], now: Date): MediaItem[] {
   const all = [...IMAGE_PATHS.map((p) => `/images/${p}.webp`), ...productImages];

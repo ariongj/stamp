@@ -1,9 +1,9 @@
 import type { Badge, Category, L10n, Product, ProductOption, ProductSpec } from '@/lib/types';
 import PRODUCTS from './products.json';
 
-// The demo catalogue: 89 original pieces that belong to no brand, club or client. The designs live in
-// scripts/render/catalogue.py; the photos in public/images/p are 3D renders of exactly these designs, so everything can
-// be shown, sold as a template and replaced freely. Demo-only values: stock counts, sold counts, SKUs, prices.
+// The demo catalogue: original pieces that belong to no brand, club or client. The photos in public/images/p are real
+// photographs of real clothes (free commercial licence, see CREDITS.md); prints, crests and patterns on them are our own
+// artwork. Everything can be shown, sold as a template and replaced freely. Demo-only values: stock, sold counts, SKUs, prices.
 // A price of 0 means "Çmimi në DM" (quoteOnly) — never shown as 0 €.
 // The `me` slot holds Serbian (Latin) — the optional third language (off by default).
 
@@ -18,6 +18,8 @@ export interface CatalogItem {
   name: string;
   line: Line;
   cat: CatKey;
+  /** What it is made of and how it is described → MAKES */
+  make: MakeKey;
   price: number;
   sale?: number;
   /** 0 = sold out; missing = a demo quantity */
@@ -47,35 +49,35 @@ const ITEMS = PRODUCTS as CatalogItem[];
 const CAT: Record<CatKey, { name: L10n; tagline: L10n; description: L10n; image: string; order: number }> = {
   trenerka: {
     name: T('Trenerke i kompleti', 'Trenerka & sete', 'Tracksuits & sets'),
-    tagline: T('Terrace, Core, fleece setovi', 'Terrace, Core, sete fleece', 'Terrace, Core, fleece sets'),
+    tagline: T('Setovi, cargo, joggeri', 'Sete, cargo, joggers', 'Sets, cargos, joggers'),
     description: T(
-      'Trenerke, kompleti, cargo pantalone i šorcevi — od retro Terrace linije do svakodnevne Core linije.',
-      'Trenerka, sete, pantallona cargo dhe shorce — nga linja retro Terrace te Core për çdo ditë.',
-      'Tracksuits, sets, cargos and shorts — from the retro Terrace line to everyday Core.',
+      'Fleece setovi, cargo pantalone i joggeri — od Terrace linije do svakodnevne Core linije.',
+      'Sete fleece, pantallona cargo dhe joggers — nga linja Terrace te Core për çdo ditë.',
+      'Fleece sets, cargos and joggers — from the Terrace line to everyday Core.',
     ),
-    image: '/images/p/103-1.webp',
+    image: '/images/p/106-1.webp',
     order: 1,
   },
   jakne: {
     name: T('Jakne', 'Jakne', 'Jackets'),
-    tagline: T('Racing, puffer, sherpa', 'Racing, puffer, sherpa', 'Racing, puffer, sherpa'),
+    tagline: T('Racing, puffer, kožne, teksas', 'Racing, puffer, lëkurë, xhins', 'Racing, puffer, leather, denim'),
     description: T(
-      'Racing jakne linije Circuit, puffer i sherpa jakne za zimu i retro track jakne.',
-      'Jakne racing të linjës Circuit, jakne puffer dhe sherpa për dimër, si dhe track jacket retro.',
-      'Racing jackets from the Circuit line, puffer and sherpa jackets for winter, and retro track jackets.',
+      'Racing jakne linije Circuit, puffer i sherpa jakne za zimu, kožne i teksas jakne za sve ostalo.',
+      'Jakne racing të linjës Circuit, puffer dhe sherpa për dimër, lëkurë dhe xhins për gjithçka tjetër.',
+      'Racing jackets from the Circuit line, puffers and shearling for winter, leather and denim for everything else.',
     ),
-    image: '/images/p/201-1.webp',
+    image: '/images/p/208-1.webp',
     order: 2,
   },
   windbreakers: {
     name: T('Windbreakeri', 'Windbreakers', 'Windbreakers'),
-    tagline: T('Parachute, retro, reversible', 'Parachute, retro, reversible', 'Parachute, retro, reversible'),
+    tagline: T('Parachute, retro, camo', 'Parachute, retro, camo', 'Parachute, retro, camo'),
     description: T(
       'Lagani windbreakeri i parachute jakne za vetar i kišu — jednobojni, retro i sa dva lica.',
       'Windbreakers dhe jakne parachute të lehta për erë e shi — njëngjyrëshe, retro dhe me dy anë.',
       'Light windbreakers and parachute jackets for wind and rain — plain, retro and reversible.',
     ),
-    image: '/images/p/301-1.webp',
+    image: '/images/p/304-1.webp',
     order: 3,
   },
   dresa: {
@@ -91,13 +93,13 @@ const CAT: Record<CatKey, { name: L10n; tagline: L10n; description: L10n; image:
   },
   duksa: {
     name: T('Duksevi', 'Duksa', 'Hoodies & sweatshirts'),
-    tagline: T('Hoodie, crewneck, zip-up', 'Hoodie, crewneck, zip-up', 'Hoodie, crewneck, zip-up'),
+    tagline: T('Hoodie, crewneck, pletivo', 'Hoodie, crewneck, trikotazh', 'Hoodies, crewnecks, knits'),
     description: T(
-      'Hoodie, crewneck i zip-up duksevi od teškog pamuka — osnovne boje i komadi sa printom.',
-      'Duksa hoodie, crewneck dhe zip-up prej pambuku të rëndë — ngjyra bazë dhe pjesë me print.',
-      'Hoodies, crewnecks and zip-ups in heavy cotton — core colours and printed pieces.',
+      'Hoodie i crewneck duksevi od teškog pamuka i mekano pletivo — osnovne boje i komadi sa printom.',
+      'Hoodie dhe crewneck prej pambuku të rëndë dhe trikotazh i butë — ngjyra bazë dhe pjesë me print.',
+      'Hoodies and crewnecks in heavy cotton plus soft knits — core colours and printed pieces.',
     ),
-    image: '/images/p/501-1.webp',
+    image: '/images/p/517-1.webp',
     order: 5,
   },
   maica: {
@@ -108,7 +110,7 @@ const CAT: Record<CatKey, { name: L10n; tagline: L10n; description: L10n; image:
       'Maica dhe polo — maica të rënda njëngjyrëshe, pjesë me print dhe polo.',
       'T-shirts and polos — heavy plain tees, printed pieces and polos.',
     ),
-    image: '/images/p/601-1.webp',
+    image: '/images/p/617-1.webp',
     order: 6,
   },
 };
@@ -191,39 +193,25 @@ const GENTLE = T('30 °C, delikatno pranje', '30 °C, larje delikate', '30 °C, 
 const make = (what: L10n, material: L10n, fit: L10n, care: L10n): Make => ({ what, material, fit, care });
 const COTTON_FLEECE = T('Pamučni flis 380 g/m²', 'Fleece pambuku 380 g/m²', 'Cotton fleece, 380 g/m²');
 const MAKES = {
-  tracksuit: make(T('komplet: gornji deo sa rajsferšlusom i pantalone', 'set: pjesa e sipërme me zinxhir dhe pantallona', 'a two-piece set: zip top and trousers'), T('Trikot, 100% poliester', 'Triko, 100% poliester', 'Tricot, 100% polyester'), REGULAR, GENTLE),
-  fleeceset: make(T('komplet: hoodie i jogger pantalone', 'set: hoodie dhe pantallona jogger', 'a two-piece set: hoodie and joggers'), COTTON_FLEECE, RELAXED, COLD),
-  summerset: make(T('letnji komplet: gornji deo i šorc', 'set veror: pjesa e sipërme dhe shorce', 'a summer set: top and shorts'), T('100% pamuk', '100% pambuk', '100% cotton'), RELAXED, COLD),
+  fleeceset: make(T('komplet: gornji deo sa visokom kragnom i jogger pantalone', 'set: pjesa e sipërme me jakë të lartë dhe pantallona jogger', 'a two-piece set: high-neck sweatshirt and joggers'), COTTON_FLEECE, RELAXED, COLD),
   cargo: make(T('cargo pantalone sa bočnim džepovima', 'pantallona cargo me xhepa anësorë', 'cargo pants with side pockets'), T('Pamučni ripstop', 'Ripstop pambuku', 'Cotton ripstop'), RELAXED, COLD),
-  joggers: make(T('jogger pantalone sa učkurom', 'pantallona jogger me kordon', 'joggers with a drawcord'), COTTON_FLEECE, REGULAR, COLD),
-  shorts: make(T('mrežasti šorc sa učkurom', 'shorce mesh me kordon', 'mesh shorts with a drawcord'), T('Mreža, 100% poliester', 'Mesh, 100% poliester', 'Mesh, 100% polyester'), REGULAR, GENTLE),
-  moto: make(T('racing jakna sa prišivenim panelima i vezenim brojevima', 'xhaketë racing me panele të qepura dhe numra të qëndisur', 'a racing jacket with sewn panels and embroidered numbers'), T('Veštačka koža, postavljena', 'Lëkurë artificiale, me astar', 'Faux leather, lined'), REGULAR, WIPE),
-  puffer: make(T('puffer jakna sa visokom kragnom', 'xhaketë puffer me jakë të lartë', 'a puffer jacket with a high collar'), T('Najlon, sintetičko punjenje', 'Najlon, mbushje sintetike', 'Nylon with synthetic fill'), RELAXED, GENTLE),
-  sherpa: make(T('sherpa jakna sa rajsferšlusom i džepom na grudima', 'xhaketë sherpa me zinxhir dhe xhep në gjoks', 'a zip-up sherpa jacket with a chest pocket'), T('Sherpa flis, 100% poliester', 'Fleece sherpa, 100% poliester', 'Sherpa fleece, 100% polyester'), RELAXED, GENTLE),
-  trackjacket: make(T('retro track jakna sa rajsferšlusom', 'track jacket retro me zinxhir', 'a retro zip track jacket'), T('Trikot, 100% poliester', 'Triko, 100% poliester', 'Tricot, 100% polyester'), REGULAR, GENTLE),
-  shell: make(T('lagana jakna sa kapuljačom protiv vetra i slabe kiše', 'xhaketë e lehtë me kapuç kundër erës dhe shiut të lehtë', 'a light hooded jacket for wind and light rain'), T('Vodoodbojni najlon', 'Najlon ujëpapërshkues', 'Water-repellent nylon'), RELAXED, GENTLE),
+  joggers: make(T('jogger pantalone sa elastičnim strukom', 'pantallona jogger me bel elastik', 'joggers with an elastic waist'), COTTON_FLEECE, REGULAR, COLD),
+  racing: make(T('racing bomber jakna sa brojem, grbom i kariranom trakom', 'xhaketë racing bomber me numër, stemë dhe shirit me kuadrate', 'a racing bomber with number, crest and chequered band'), T('Sjajni najlon, postavljen', 'Najlon me shkëlqim, me astar', 'Satin nylon, lined'), REGULAR, GENTLE),
+  puffer: make(T('topla puffer jakna sa visokom kragnom', 'xhaketë puffer e ngrohtë me jakë të lartë', 'a warm puffer with a high collar'), T('Najlon, sintetičko punjenje', 'Najlon, mbushje sintetike', 'Nylon with synthetic fill'), RELAXED, GENTLE),
+  leather: make(T('biker jakna sa kosim rajsferšlusom', 'xhaketë biker me zinxhir të pjerrët', 'a biker jacket with an off-centre zip'), T('Veštačka koža, postavljena', 'Lëkurë artificiale, me astar', 'Faux leather, lined'), REGULAR, WIPE),
+  quilted: make(T('prošivena jakna sa rajsferšlusom', 'xhaketë e tegelt me zinxhir', 'a quilted zip jacket'), T('Najlon, tanko punjenje', 'Najlon, mbushje e hollë', 'Nylon with a light fill'), REGULAR, GENTLE),
+  parka: make(T('jakna sa velikim džepovima za svaki dan', 'xhaketë me xhepa të mëdhenj për çdo ditë', 'an everyday jacket with big patch pockets'), T('Gusti pamučni keper', 'Pambuk keper i dendur', 'Dense cotton twill'), RELAXED, GENTLE),
+  shearling: make(T('jakna sa toplom sherpa kragnom i postavom', 'xhaketë me jakë dhe astar të ngrohtë sherpa', 'a jacket with a warm shearling-style collar and lining'), T('Veštačka koža, sherpa postava', 'Lëkurë artificiale, astar sherpa', 'Faux leather, sherpa lining'), REGULAR, WIPE),
+  denim: make(T('teksas jakna sa džepovima na grudima', 'xhaketë xhins me xhepa në gjoks', 'a denim jacket with chest pockets'), T('Teksas, 100% pamuk', 'Xhins, 100% pambuk', 'Denim, 100% cotton'), REGULAR, COLD),
+  shell: make(T('lagana jakna za vetar i slabu kišu', 'xhaketë e lehtë për erë dhe shi të lehtë', 'a light jacket for wind and light rain'), T('Vodoodbojni najlon', 'Najlon ujëpërzënës', 'Water-repellent nylon'), RELAXED, GENTLE),
   jersey: make(T('fudbalski dres koji diše', 'dres futbolli që merr frymë', 'a breathable football shirt'), T('Mrežasti poliester', 'Poliester mesh', 'Polyester mesh'), REGULAR, COLD),
   hoodie: make(T('hoodie sa kengur džepom', 'hoodie me xhep kangur', 'a hoodie with a front pocket'), COTTON_FLEECE, RELAXED, COLD),
-  ziphood: make(T('hoodie sa rajsferšlusom', 'hoodie me zinxhir', 'a zip-up hoodie'), COTTON_FLEECE, RELAXED, COLD),
   crew: make(T('crewneck duks', 'duks crewneck', 'a crewneck sweatshirt'), COTTON_FLEECE, RELAXED, COLD),
+  knit: make(T('rebrasti džemper opuštenog kroja', 'triko me brinja, prerje e lirë', 'a relaxed ribbed jumper'), T('Mešavina pamuka i akrila', 'Përzierje pambuku dhe akriliku', 'Cotton and acrylic blend'), RELAXED, GENTLE),
   tee: make(T('majica od teškog pamuka', 'maicë prej pambuku të rëndë', 'a heavy cotton T-shirt'), T('Pamuk 240 g/m²', 'Pambuk 240 g/m²', 'Cotton, 240 g/m²'), RELAXED, COLD),
   polo: make(T('polo majica sa dugmadima', 'polo me kopsa', 'a button-up polo'), T('Pamučni pike', 'Pambuk pike', 'Cotton piqué'), REGULAR, COLD),
 } satisfies Record<string, Make>;
-
-function makeOf(p: CatalogItem): Make {
-  const n = p.name.toLowerCase();
-  if (p.cat === 'dresa') return MAKES.jersey;
-  if (p.cat === 'windbreakers') return MAKES.shell;
-  if (p.cat === 'jakne') return n.includes('puffer') ? MAKES.puffer : n.includes('sherpa') ? MAKES.sherpa : n.includes('track') ? MAKES.trackjacket : MAKES.moto;
-  if (p.cat === 'maica') return n.includes('polo') ? MAKES.polo : MAKES.tee;
-  if (p.cat === 'duksa') return n.includes('zip') ? MAKES.ziphood : n.includes('crew') ? MAKES.crew : MAKES.hoodie;
-  if (n.includes('fleece set')) return MAKES.fleeceset;
-  if (n.includes('summer') || n.includes('polo')) return MAKES.summerset;
-  if (n.includes('cargo')) return MAKES.cargo;
-  if (n.includes('jogger')) return MAKES.joggers;
-  if (n.includes('shorts')) return MAKES.shorts;
-  return MAKES.tracksuit;
-}
+type MakeKey = keyof typeof MAKES;
 
 /**
  * Name & number print for jerseys ("stampim"). The +5 € is a demo price. The storefront personaliser stores the text
@@ -285,7 +273,7 @@ function texts(p: CatalogItem, m: Make): { short: L10n; description: L10n } {
 export const photo = (id: number, n: number | 'blank' = 1) => `/images/p/${id}-${n}.webp`;
 
 function toProduct(p: CatalogItem, now: Date): Product {
-  const m = makeOf(p);
+  const m: Make = MAKES[p.make];
   const tags = [
     ...(p.aud.includes('m') ? ['meshkuj'] : []),
     ...(p.aud.includes('f') ? ['femra'] : []),
@@ -345,7 +333,7 @@ function toProduct(p: CatalogItem, now: Date): Product {
     unit: 'kom',
     stock: p.stock ?? 4 + Math.floor(rnd(p.id, 1) * 21),
     images: Array.from({ length: p.images }, (_, i) => photo(p.id, i + 1)),
-    ...(p.print ? { printBack: { image: photo(p.id, 'blank'), ink: p.print.ink, line: p.print.line } } : {}),
+    ...(p.print ? { printBack: { image: photo(p.id, 'blank'), ink: p.print.ink, line: p.print.line, ...(CUT_BACKS.includes(p.id) ? { cut: `/images/cut/${p.id}-back.webp` } : {}) } } : {}),
     options,
     specs,
     installation: null,
@@ -362,6 +350,9 @@ function toProduct(p: CatalogItem, now: Date): Product {
 
 /** Article numbers printed on labels and invoices: ART-201 … */
 const BRAND_SKU = 'ART-';
+
+/** Jerseys whose unprinted back also exists as a cut-out (the live jersey on the homepage). */
+const CUT_BACKS = [401, 407, 412, 415];
 
 export function buildProducts(now = new Date()): Product[] {
   return ITEMS.map((p) => toProduct(p, now));

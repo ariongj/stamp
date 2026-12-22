@@ -171,7 +171,7 @@ export default function Services() {
 
   return (
     <>
-      <PageHero crumbs={[{ label: t('title') }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} image="/images/hero/bestsellers.webp" />
+      <PageHero crumbs={[{ label: t('title') }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} image="/images/hero/coats.webp" />
 
       {process && process.steps.length > 0 && (
         <section className="container-x pt-16 sm:pt-24">

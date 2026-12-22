@@ -1,5 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
+import { cn } from '@/lib/utils';
 import type { HomeSection } from '@/lib/types';
 import { useDb } from '@/store/db';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -42,6 +43,9 @@ function renderSection(s: HomeSection, prev: HomeSection | undefined): ReactNode
   }
 }
 
+/** Sections that fill the width in black: two in a row join up instead of leaving a light strip between them. */
+const dark = (s?: HomeSection) => !!s && (s.type === 'promo' || s.type === 'services' || s.type === 'projects' || s.type === 'cta' || (s.type === 'featured' && s.data.mode === 'bestsellers'));
+
 export default function Home() {
   const live = useDb((s) => s.home);
   const draft = useDb((s) => s.homeDraft);
@@ -69,7 +73,7 @@ export default function Home() {
   return (
     <>
       {enabled.map((s, i) => (
-        <div key={s.id} data-section={s.id} className="scroll-mt-24">
+        <div key={s.id} data-section={s.id} className={cn('scroll-mt-24', dark(s) && dark(enabled[i + 1]) && '-mb-20 sm:-mb-28')}>
           {renderSection(s, enabled[i - 1])}
         </div>
       ))}

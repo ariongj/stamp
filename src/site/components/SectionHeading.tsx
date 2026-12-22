@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Accent, Img } from '@/components/ui/misc';
+import { Img } from '@/components/ui/misc';
+import { Kinetic } from '@/site/motion/Kinetic';
 import { useDict } from '@/i18n';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
@@ -38,7 +39,7 @@ export function SectionHeading({
             light ? 'text-white' : 'text-ink',
           )}
         >
-          <Accent text={title} accentClassName={light ? 'text-brand-500!' : undefined} />
+          <Kinetic text={title} accentClassName={light ? 'text-brand-500' : undefined} />
         </h2>
         {subtitle && <p className={cn('mt-4 max-w-xl text-[15.5px] leading-relaxed sm:text-[16.5px]', light ? 'text-white/65' : 'text-muted', align === 'center' && 'mx-auto')}>{subtitle}</p>}
       </div>
@@ -91,7 +92,7 @@ export function PageHero({ eyebrow, title, subtitle, image, crumbs, children }: 
             {crumbs && <Breadcrumbs items={crumbs} tone="light" />}
             {eyebrow && <div className="eyebrow mb-4 mt-10 text-brand-400! sm:mt-14">{eyebrow}</div>}
             <h1 className={cn('display max-w-4xl text-[52px] text-white sm:text-[84px] lg:text-[112px]', !eyebrow && 'mt-10 sm:mt-14')}>
-              <Accent text={title} accentClassName="text-brand-500!" />
+              <Kinetic text={title} accentClassName="text-brand-500" />
             </h1>
             {subtitle && <p className="mt-6 max-w-2xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">{subtitle}</p>}
             {children}
@@ -113,7 +114,7 @@ export function PageHero({ eyebrow, title, subtitle, image, crumbs, children }: 
         {crumbs && <Breadcrumbs items={crumbs} />}
         {eyebrow && <div className="eyebrow mb-4 mt-10 sm:mt-14">{eyebrow}</div>}
         <h1 className={cn('display max-w-4xl text-[52px] text-ink sm:text-[84px] lg:text-[104px]', !eyebrow && 'mt-10 sm:mt-14')}>
-          <Accent text={title} />
+          <Kinetic text={title} />
         </h1>
         {subtitle && <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{subtitle}</p>}
         {children}

@@ -17,7 +17,7 @@ export function href(path: string): string {
   return BASE + path.replace(/^\/+/, '');
 }
 
-/** Public-folder file → URL under the base: asset('/images/hero/crew.webp'). */
+/** Public-folder file → URL under the base: asset('/images/hero/smoke.webp'). */
 export function asset(path: string): string {
   return href(path);
 }

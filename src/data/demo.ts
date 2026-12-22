@@ -446,7 +446,7 @@ const MESSAGES: Msg[] = [
   {
     id: 'inq_117', hoursAgo: 80, type: 'contact', source: 'web-form', status: 'contacted', assignee: 'st-milica',
     name: 'Endrit Gjoni', phone: '+355 69 304 8812', email: 'endrit.gjoni@example.com', city: 'Durrës', productId: 'p-212',
-    message: 'Njoftim stoku: Sherpa Jacket Black në M — më lajmëroni kur të kthehet.',
+    message: 'Njoftim stoku: Shearling Jacket Black në M — më lajmëroni kur të kthehet.',
     tags: ['njoftim-stoku'],
   },
   {
@@ -482,7 +482,7 @@ const MESSAGES: Msg[] = [
   {
     id: 'inq_111', hoursAgo: 262, type: 'contact', source: 'web-form', status: 'done', assignee: 'st-milica',
     name: 'Egzona Musliu', phone: '+355 67 518 2093', email: 'egzona.musliu@example.com', city: 'Durrës', productId: 'p-101',
-    message: 'Si e di cilën madhësi të marr te Core Tracksuit? Jam 1.70 m dhe 60 kg, më pëlqen pak e lirshme.',
+    message: 'Si e di cilën madhësi të marr te Core Set? Jam 1.70 m dhe 60 kg, më pëlqen pak e lirshme.',
     tags: ['madhesia'],
   },
   {
@@ -494,13 +494,13 @@ const MESSAGES: Msg[] = [
   {
     id: 'inq_118', hoursAgo: 290, type: 'contact', source: 'web-form', status: 'done', assignee: 'st-milica',
     name: 'Agnesa Shala', phone: '+383 45 820 173', email: 'agnesa.shala@example.com', city: 'Pejë', productId: 'p-610',
-    message: 'Njoftim stoku: Classic Polo Black në S.',
+    message: 'Njoftim stoku: Classic Polo në S.',
     tags: ['njoftim-stoku'],
   },
   {
     id: 'inq_112', hoursAgo: 318, type: 'contact', source: 'web-form', status: 'done', assignee: 'st-milica',
     name: 'Rinor Kryeziu', phone: '+383 49 516 730', email: 'rinor.kryeziu@example.com', city: 'Gjakovë', productId: 'p-611',
-    message: 'Terrace Polo (oversize) kur kthehet në stok? E dua në XL.',
+    message: 'Contrast Stitch Tee (oversize) kur kthehet në stok? E dua në XL.',
     tags: ['njoftim-stoku'],
   },
 ];

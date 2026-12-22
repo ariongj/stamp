@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { slugify } from '@/lib/utils';
 
 /** Chips + input: Enter / comma adds a tag (normalised like the seeded ones: "podno-grijanje"), Backspace removes the last. */
-export function TagsInput({ value, onChange, suggestions, placeholder, removeLabel }: { value: string[]; onChange: (v: string[]) => void; suggestions: string[]; placeholder?: string; removeLabel: string }) {
+export function TagsInput({ value, onChange, suggestions, placeholder, removeLabel, label }: { value: string[]; onChange: (v: string[]) => void; suggestions: string[]; placeholder?: string; removeLabel: string; label?: string }) {
   const [text, setText] = useState('');
   const listId = useId();
   const add = (raw: string) => {
@@ -28,6 +28,7 @@ export function TagsInput({ value, onChange, suggestions, placeholder, removeLab
       ))}
       <input
         value={text}
+        aria-label={label}
         list={listId}
         onChange={(e) => {
           const v = e.target.value;

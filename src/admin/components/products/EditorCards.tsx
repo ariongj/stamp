@@ -195,7 +195,7 @@ export function OrganizationCard({
           </datalist>
         </FormField>
         <FormField label={t('f_tags')}>
-          <TagsInput value={tags} onChange={onTags} suggestions={tagSuggestions} placeholder={t('f_tags_ph')} removeLabel={t('remove')} />
+          <TagsInput label={t('f_tags')} value={tags} onChange={onTags} suggestions={tagSuggestions} placeholder={t('f_tags_ph')} removeLabel={t('remove')} />
         </FormField>
 
         <div className="border-t border-line/70 pt-4">

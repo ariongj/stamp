@@ -259,7 +259,7 @@ export function Preview({
                   <Lock className="h-3 w-3 shrink-0" />
                   <span className="truncate">
                     {domain}
-                    <span className="text-ink/35">/?preview=1</span>
+                    <span className="text-ink/60">/?preview=1</span>
                   </span>
                 </span>
                 <span className="w-[42px]" />

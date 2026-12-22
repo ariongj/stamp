@@ -241,14 +241,15 @@ export function EditorActions({
 /* Icon + label + hint + switch row (publishing panels)                 */
 /* ------------------------------------------------------------------ */
 export function SwitchRow({ icon, label, hint, checked, onChange }: { icon: ReactNode; label: ReactNode; hint?: ReactNode; checked: boolean; onChange: (v: boolean) => void }) {
+  const id = useId();
   return (
     <div className="flex items-start gap-3">
       <span className={cn('mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors', checked ? 'bg-brand-50 text-brand-700' : 'bg-canvas text-ink-soft')}>{icon}</span>
       <div className="min-w-0 flex-1">
-        <div className="text-[14px] font-semibold text-ink">{label}</div>
+        <div id={id} className="text-[14px] font-semibold text-ink">{label}</div>
         {hint && <div className="text-[12.5px] leading-snug text-muted">{hint}</div>}
       </div>
-      <Switch checked={checked} onChange={onChange} />
+      <Switch checked={checked} onChange={onChange} labelledBy={id} />
     </div>
   );
 }

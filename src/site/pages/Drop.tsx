@@ -62,7 +62,7 @@ export default function Drop() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-white">
-        <Img src="/images/hero/crew.webp" eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_30%] opacity-30!" />
+        <Img src="/images/hero/smoke.webp" eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_30%] opacity-30!" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/90 to-ink/40" />
         <div className="container-x pb-14 pt-8 sm:pb-20 sm:pt-10">
           <Breadcrumbs tone="light" items={[{ label: ts('nav_drop') }]} />

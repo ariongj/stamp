@@ -52,7 +52,7 @@ export function useDropCountdown(endsAt: string | undefined) {
 }
 
 /** Giant DD:HH:MM:SS countdown with the drop date underneath ("E premte, 6 nëntor · 20:00"). */
-export function Countdown({ endsAt, tone = 'dark', size = 'md', liveLabel, className }: { endsAt: string; tone?: 'dark' | 'light'; size?: 'md' | 'lg' | 'xl'; liveLabel?: string; className?: string }) {
+export function Countdown({ endsAt, tone = 'dark', size = 'md', liveLabel, bare, className }: { endsAt: string; tone?: 'dark' | 'light'; size?: 'md' | 'lg' | 'xl'; liveLabel?: string; /** no "next drop" line (the section says it already) until the drop is live */ bare?: boolean; className?: string }) {
   const t = useDict(T);
   const lang = useLang();
   const cd = useDropCountdown(endsAt);
@@ -67,7 +67,7 @@ export function Countdown({ endsAt, tone = 'dark', size = 'md', liveLabel, class
   const when = dropDate(cd.at, lang);
   return (
     <div className={cn('min-w-0', className)} role="timer" aria-label={`${t('label')}: ${when}`}>
-      <div className={cn('flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em]', light ? 'text-white/55' : 'text-muted')}>
+      <div className={cn(bare && !cd.done ? 'hidden' : 'flex', 'items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em]', light ? 'text-white/55' : 'text-muted')}>
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-60 motion-reduce:hidden" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-600" />

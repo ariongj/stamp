@@ -28,7 +28,8 @@ function nextFriday20(now: Date) {
 //   countdown (`endsAt` also drives /drop) · categories → tiles · services → editorial band with product tiles (a tile
 //   links to the product whose photo it uses; a /images/hero picture becomes the backdrop) — used twice: Dresa and
 //   Racing · process → "Si porosit" · instagram → Instagram band · faq · cta.
-// `projects`, `stats` and `blog` stay in the list for the homepage builder but are switched off.
+//   projects → lookbook (photos and dots live in content.ts → PROJECTS)
+// `stats` and `blog` stay in the list for the homepage builder but are switched off.
 export function buildHome(now = new Date()): HomeSection[] {
   return [
     {
@@ -40,7 +41,9 @@ export function buildHome(now = new Date()): HomeSection[] {
         slides: [
           {
             id: 's1',
-            image: '/images/hero/crew.webp',
+            image: '/images/p/208-1.webp',
+            model: '/images/cut/model-puffer.webp',
+            pieces: ['204', '401', '504', '305', '511', '412', '601', '506'].map((n) => `/images/cut/${n}.webp`),
             eyebrow: T('New Drop · ograničene količine', 'New Drop · sasi të kufizuara', 'New Drop · limited numbers'),
             title: T('Nosi ono što *drugi traže*', 'Vish atë që *të tjerët kërkojnë*', 'Wear what *others look for*'),
             subtitle: T('Novi komadi svakog petka u 20:00. Kad nestane, nestalo je.', 'Pjesë të reja çdo të premte në 20:00. Kur mbarojnë, mbaruan.', 'New pieces every Friday at 20:00. When they’re gone, they’re gone.'),
@@ -49,12 +52,25 @@ export function buildHome(now = new Date()): HomeSection[] {
           },
           {
             id: 's2',
-            image: '/images/hero/bestsellers.webp',
+            image: '/images/hero/smoke.webp',
+            model: '/images/cut/model-smoke.webp',
+            pieces: ['301', '410', '201', '513', '415', '506', '305', '601'].map((n) => `/images/cut/${n}.webp`),
             eyebrow: T('Streetwear · fudbal · racing', 'Streetwear · futboll · racing', 'Streetwear · football · racing'),
             title: T('Komadi koji *prvi odu*', 'Pjesët që *ikin të parat*', 'The pieces that *go first*'),
             subtitle: T('Racing jakne, retro dresovi i teški duksevi — najprodavaniji komadi ovog meseca.', 'Jakne racing, dresa retro dhe duksa të rënda — më të shiturat e këtij muaji.', 'Racing jackets, retro jerseys and heavy hoodies — this month’s bestsellers.'),
             primary: { label: T('Najprodavanije', 'Shiko më të shiturat', 'Shop bestsellers'), href: '/proizvodi?top=1' },
             secondary: { label: T('Sve sniženo', 'Të gjitha në zbritje', 'Everything on sale'), href: '/proizvodi?akcija=1' },
+          },
+          {
+            id: 's3',
+            image: '/images/p/401-2.webp',
+            model: '/images/cut/model-ten.webp',
+            pieces: ['407', '412', '410', '415', '601', '401', '412', '407'].map((n) => `/images/cut/${n}.webp`),
+            eyebrow: T('Dresovi sa štampom · +5 €', 'Dresa me stampim · +5 €', 'Printed jerseys · +€5'),
+            title: T('Tvoje ime *na leđima*', 'Emri yt *në shpinë*', 'Your name *on the back*'),
+            subtitle: T('Matchday, City i Archive dresovi. Upiši ime i broj i odmah vidi kako izgleda.', 'Dresa Matchday, City dhe Archive. Shkruaj emrin dhe numrin dhe shihe menjëherë.', 'Matchday, City and Archive jerseys. Type a name and number and see it right away.'),
+            primary: { label: T('Pogledaj dresove', 'Shiko dresat', 'Shop jerseys'), href: '/proizvodi/dresa' },
+            secondary: { label: T('Kolekcija Retro', 'Koleksioni Retro', 'Retro collection'), href: '/kolekcija/retro' },
           },
         ],
       },
@@ -96,7 +112,7 @@ export function buildHome(now = new Date()): HomeSection[] {
           'Drop-et vijnë në sasi të kufizuara — kur mbarojnë, mbaruan. Lër numrin ose Instagram-in dhe të njoftojmë të parin.',
           'Drops land in limited numbers — when they’re gone, they’re gone. Leave your number or Instagram and you’ll hear first.',
         ),
-        image: '',
+        image: '/images/hero/rack.webp',
         cta: { label: T('Javi mi', 'Më njofto', 'Notify me'), href: '/drop' },
         // Demo slot: next Friday 20:00 local time. The storefront rolls it forward weekly once it has passed.
         endsAt: nextFriday20(now).toISOString(),
@@ -110,6 +126,16 @@ export function buildHome(now = new Date()): HomeSection[] {
       data: {
         eyebrow: T('Streetwear. Fudbal. Racing.', 'Streetwear. Futboll. Racing.', 'Streetwear. Football. Racing.'),
         title: T('Izaberi *stil*', 'Zgjidh *stilin*', 'Pick your *style*'),
+        subtitle: none,
+      },
+    },
+    {
+      id: 'projects',
+      type: 'projects',
+      enabled: true,
+      data: {
+        eyebrow: T('Stil', 'Stili', 'Style'),
+        title: T('Kako se *nosi*', 'Si *vishet*', 'How it’s *worn*'),
         subtitle: none,
       },
     },
@@ -200,14 +226,14 @@ export function buildHome(now = new Date()): HomeSection[] {
         eyebrow: T('Linija Circuit', 'Linja Circuit', 'The Circuit line'),
         title: T('Sa staze *na ulicu*', 'Nga pista *në rrugë*', 'From the track *to the street*'),
         subtitle: T(
-          'Jakne sa prišivenim panelima, lagani windbreakeri i team polo majice — inspirisano trkama.',
-          'Jakne me panele të qepura, windbreakers të lehtë dhe polo ekipi — të frymëzuara nga garat.',
-          'Jackets with sewn panels, light windbreakers and team polos — inspired by racing.',
+          'Racing bomberi sa brojem, lagani windbreakeri i team majice — inspirisano trkama.',
+          'Bomber racing me numër, windbreakers të lehtë dhe maica ekipi — të frymëzuara nga garat.',
+          'Racing bombers with numbers, light windbreakers and team tees — inspired by racing.',
         ),
         items: [
           { image: '/images/p/201-1.webp', title: same('Circuit Black'), text: T('Racing jakna · 75 €', 'Xhaketë racing · 75 €', 'Racing jacket · €75') },
           { image: '/images/p/203-1.webp', title: same('Circuit White'), text: T('Racing jakna · 75 €', 'Xhaketë racing · 75 €', 'Racing jacket · €75') },
-          { image: '/images/p/614-1.webp', title: same('Team Polo Red'), text: T('Team polo · 35 €', 'Polo ekipi · 35 €', 'Team polo · €35') },
+          { image: '/images/p/614-1.webp', title: same('Team Tee Red'), text: T('Team majica · 24 €', 'Maicë ekipi · 24 €', 'Team tee · €24') },
           { image: '/images/p/305-1.webp', title: same('Circuit Shell Lime'), text: T('Windbreaker · 42 €', 'Windbreaker · 42 €', 'Windbreaker · €42') },
         ],
       },
@@ -217,22 +243,12 @@ export function buildHome(now = new Date()): HomeSection[] {
       type: 'stats',
       enabled: false,
       data: {
-        image: '/images/hero/crew.webp',
+        image: '/images/hero/smoke.webp',
         quote: T('Streetwear. Fudbal. Racing.', 'Streetwear. Futboll. Racing.', 'Streetwear. Football. Racing.'),
         items: [
           { value: '3', label: T('zemlje dostave: Kosovo · Albanija · S. Makedonija', 'shtete dërgese: Kosovë · Shqipëri · Maqedoni e Veriut', 'delivery countries: Kosovo · Albania · North Macedonia') },
           { value: '6', label: T('kategorija: trenerke, jakne, windbreakeri, dresovi, duksevi, majice', 'kategori: trenerka, jakne, windbreakers, dresa, duksa, maica', 'categories: tracksuits, jackets, windbreakers, jerseys, hoodies, tees') },
         ],
-      },
-    },
-    {
-      id: 'projects',
-      type: 'projects',
-      enabled: false,
-      data: {
-        eyebrow: T('Stil', 'Stili', 'Style'),
-        title: T('Kako se *nosi*', 'Si *vishet*', 'How it’s *worn*'),
-        subtitle: none,
       },
     },
     {
@@ -242,7 +258,7 @@ export function buildHome(now = new Date()): HomeSection[] {
       data: {
         title: T('Dropovi prvo stižu *na Instagram*', 'Drop-et dalin së pari *në Instagram*', 'Drops land on *Instagram* first'),
         // Product photos (no posts, likes or follower counts)
-        images: ['/images/p/601-1.webp', '/images/p/204-1.webp', '/images/p/301-1.webp', '/images/p/412-1.webp', '/images/p/216-1.webp', '/images/p/511-1.webp'],
+        images: ['/images/p/520-1.webp', '/images/p/204-1.webp', '/images/p/208-1.webp', '/images/p/412-1.webp', '/images/p/510-1.webp', '/images/p/214-1.webp'],
       },
     },
     {
@@ -325,7 +341,7 @@ export function buildHome(now = new Date()): HomeSection[] {
           'Porosit online dhe paguaj në dorë, ose na shkruaj në Instagram — dërgesë në Kosovë, Shqipëri dhe Maqedoni të Veriut.',
           'Order online and pay on delivery, or message us on Instagram — delivery to Kosovo, Albania and North Macedonia.',
         ),
-        image: '/images/p/601-1.webp',
+        image: '/images/hero/night.webp',
       },
     },
   ];

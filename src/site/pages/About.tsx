@@ -98,7 +98,7 @@ export default function About() {
       {/* Hero — campaign picture */}
       <section className="relative isolate overflow-hidden bg-ink text-white">
         <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-1/2">
-          <Img src="/images/hero/bestsellers.webp" eager alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <Img src="/images/hero/coats.webp" eager alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent lg:bg-gradient-to-r lg:from-ink lg:via-ink/0 lg:via-25%" />
         </div>
         <div className="container-x relative -mt-16 pb-16 sm:-mt-24 sm:pb-20 lg:mt-0 lg:flex lg:min-h-[640px] lg:flex-col lg:justify-center lg:py-20">
@@ -184,7 +184,7 @@ export default function About() {
         </ul>
       </section>
 
-      <DmBand className="mt-20 sm:mt-28" image="/images/hero/crew.webp" />
+      <DmBand className="mt-20 sm:mt-28" image="/images/hero/smoke.webp" />
     </>
   );
 }

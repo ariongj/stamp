@@ -410,7 +410,7 @@ export function Header() {
               {count(dmCount, false)}
             </Link>
             <button className={iconBtn} onClick={() => setCartOpen(true)} aria-label={t('cart')}>
-              <ShoppingBag className="h-[20px] w-[20px]" />
+              <ShoppingBag data-cart-icon className="h-[20px] w-[20px]" />
               {count(cartCount)}
             </button>
           </div>

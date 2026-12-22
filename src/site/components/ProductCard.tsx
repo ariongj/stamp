@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { Heart } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { Img } from '@/components/ui/misc';
 import { Price, pctLabel } from './Price';
+import { canQuickAdd, useQuickAdd } from './product/quickAdd';
 import { isFreshDrop, sizeLabels, stockState } from './utility/shop';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -59,8 +61,8 @@ export function SoldOutStamp({ className, size = 'md' }: { className?: string; s
 }
 
 /**
- * Square product card (the shop's photos are 1:1). Desktop hover swaps to the second photo when there is one.
- * No quick-add: every piece needs a size, so the whole card leads to the product page.
+ * Product card. Desktop hover swaps to the second photo when there is one and opens the size run: one click on a size
+ * and the piece flies into the bag. On phones the card leads to the product page.
  */
 export function ProductCard({ product, className, priority, tone = 'dark' }: { product: Product; className?: string; priority?: boolean; tone?: 'dark' | 'light' }) {
   const t = useDict(site);
@@ -68,10 +70,13 @@ export function ProductCard({ product, className, priority, tone = 'dark' }: { p
   const category = useDb((s) => s.categories.find((c) => c.id === product.categoryId));
   const wish = useUi((s) => s.wishlist.includes(product.id));
   const toggleWishlist = useUi((s) => s.toggleWishlist);
+  const quickAdd = useQuickAdd({ added: t('added'), open: t('cart') });
+  const picture = useRef<HTMLDivElement>(null);
   const href = `/proizvod/${product.slug}`;
   const st = stockState(product);
   const soldOut = st.kind === 'soldout';
   const sizes = sizeLabels(product);
+  const sizeOption = product.options.find((o) => o.id === 'size');
   const swatches = product.options.find((o) => o.type === 'swatch');
   const back = product.images[1];
   const light = tone === 'light';
@@ -79,7 +84,7 @@ export function ProductCard({ product, className, priority, tone = 'dark' }: { p
 
   return (
     <article className={cn('group relative flex flex-col', className)}>
-      <div className="relative aspect-square overflow-hidden bg-sand">
+      <div ref={picture} className="relative aspect-[4/5] overflow-hidden bg-sand">
         <Link to={href} aria-label={l(product.name)} className="absolute inset-0">
           <Img
             src={product.images[0]}
@@ -87,7 +92,7 @@ export function ProductCard({ product, className, priority, tone = 'dark' }: { p
             eager={priority}
             alt={l(product.name)}
             className={cn(
-              'absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)] md:group-hover:scale-[1.03]',
+              'absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)] md:group-hover:scale-[1.06]',
               back && 'md:group-hover:opacity-0!',
               soldOut && 'grayscale-[0.6]',
             )}
@@ -98,7 +103,7 @@ export function ProductCard({ product, className, priority, tone = 'dark' }: { p
               small
               alt=""
               aria-hidden
-              className={cn('absolute inset-0 h-full w-full scale-[1.03] object-cover opacity-0! transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)] max-md:hidden md:group-hover:scale-100 md:group-hover:opacity-100!', soldOut && 'grayscale-[0.6]')}
+              className={cn('absolute inset-0 h-full w-full scale-[1.12] object-cover opacity-0! transition-[opacity,transform] duration-700 ease-[cubic-bezier(.16,1,.3,1)] max-md:hidden md:group-hover:scale-100 md:group-hover:opacity-100!', soldOut && 'grayscale-[0.6]')}
             />
           )}
         </Link>
@@ -110,7 +115,7 @@ export function ProductCard({ product, className, priority, tone = 'dark' }: { p
           aria-pressed={wish}
           className={cn(
             'absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full transition-all hover:scale-110 sm:right-2.5 sm:top-2.5',
-            wish ? 'text-brand-600' : 'text-ink/70 hover:text-ink',
+            'bg-white/85', wish ? 'text-brand-600' : 'text-ink/80 hover:text-ink',
           )}
         >
           <Heart className={cn('h-[18px] w-[18px]', wish && 'fill-current')} />
@@ -120,17 +125,20 @@ export function ProductCard({ product, className, priority, tone = 'dark' }: { p
             <SoldOutStamp />
           </div>
         )}
-        {/* Desktop hover: the size run (every size needs choosing on the product page) */}
-        {sizes.length > 0 && !soldOut && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between gap-2 bg-ink/90 px-3 py-2.5 text-white backdrop-blur-sm transition-transform duration-300 ease-out max-md:hidden md:group-hover:translate-y-0">
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/60">{t('chooseOptions')}</span>
-            <span className="flex gap-1">
-              {sizes.map((s) => (
-                <span key={s} className="grid h-6 min-w-6 place-items-center border border-white/30 px-1 text-[10.5px] font-bold">
-                  {s}
-                </span>
-              ))}
-            </span>
+        {/* Desktop hover: the size run — one click and that size is in the bag */}
+        {canQuickAdd(product) && (
+          <div role="group" aria-label={t('chooseOptions')} className="absolute inset-x-0 bottom-0 flex translate-y-full gap-px bg-ink text-white transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)] max-md:hidden md:group-focus-within:translate-y-0 md:group-hover:translate-y-0 [@media(hover:none)]:hidden">
+            {sizeOption?.values.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => quickAdd(product, v.id, picture.current)}
+                aria-label={`${t('addToCart')}: ${l(product.name)}, ${l(v.label)}`}
+                className="display h-12 min-w-0 flex-1 text-[19px] transition-colors hover:bg-brand-500 hover:text-ink"
+              >
+                {l(v.label)}
+              </button>
+            ))}
           </div>
         )}
       </div>

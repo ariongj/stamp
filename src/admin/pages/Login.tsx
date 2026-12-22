@@ -48,7 +48,7 @@ export default function Login() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink lg:block">
-        <img src="/images/hero/crew.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-80" />
+        <img src="/images/hero/smoke.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
           <Logo tone="light" className="h-14 self-start" />

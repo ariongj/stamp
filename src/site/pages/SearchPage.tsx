@@ -415,7 +415,7 @@ export default function SearchPage() {
         {hasQuery && (
           <CtaBand
             className="mt-16 sm:mt-24"
-            image="/images/hero/bestsellers.webp"
+            image="/images/hero/coats.webp"
             eyebrow={t('customEyebrow')}
             title={t('customTitle')}
             text={t('customText')}

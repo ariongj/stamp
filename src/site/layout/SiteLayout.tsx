@@ -30,7 +30,9 @@ function DemoBadge() {
         <LayoutDashboard className="h-3.5 w-3.5" />
       </span>
       <span className="hidden lg:inline">{t('demoBanner')}</span>
-      <span className="text-brand-300 group-hover:text-white">{t('demoBannerCta')} →</span>
+      {/* small phones: just "CMS", so it stays clear of the slider controls */}
+      <span aria-hidden className="text-brand-300 min-[380px]:hidden">CMS →</span>
+      <span className="text-brand-300 group-hover:text-white max-[379px]:sr-only">{t('demoBannerCta')} →</span>
     </Link>
   );
 }

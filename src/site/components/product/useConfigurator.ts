@@ -61,7 +61,7 @@ export interface Configurator {
   total: number;
 }
 
-export function useConfigurator(product: Product): Configurator {
+export function useConfigurator(product: Product, startPrint?: { name: string; number: string }): Configurator {
   const sizeOption = product.options.find((o) => o.id === 'size');
   const colorOption = product.options.find((o) => o.id === 'color' || o.type === 'swatch');
   const printOption = product.options.find((o) => o.id === 'print');
@@ -72,13 +72,13 @@ export function useConfigurator(product: Product): Configurator {
   const [options, setOptions] = useState<Record<string, string>>(() => {
     const o = defaultOptions(product);
     if (sizeOption) delete o[sizeOption.id];
-    if (printOption && none) o[printOption.id] = none.id;
+    if (printOption && none) o[printOption.id] = startPrint && custom ? custom.id : none.id;
     return o;
   });
   const [qty, setQtyState] = useState(1);
   const [sizeNag, setSizeNag] = useState(0);
-  const [printName, setPrintName] = useState('');
-  const [printNumber, setPrintNumber] = useState('');
+  const [printName, setPrintName] = useState(() => cleanPrintName(startPrint?.name ?? ''));
+  const [printNumber, setPrintNumber] = useState(() => cleanPrintNumber(startPrint?.number ?? ''));
   const [printNag, setPrintNag] = useState(0);
 
   const soldOut = product.stock <= 0;

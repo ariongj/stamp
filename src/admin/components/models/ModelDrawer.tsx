@@ -1,3 +1,4 @@
+import { useId } from 'react';
 // One content model: its fields (definition) and a glimpse of its entries, which stay in the owning editor.
 import { Link } from 'react-router';
 import { ArrowRight, Asterisk, CalendarClock, CircleCheck, CircleDashed, Globe, Info, Languages, Lock, Pencil, Plus } from 'lucide-react';
@@ -265,13 +266,14 @@ function EditBtn({ canEdit, onEdit, label }: { canEdit: boolean; onEdit: () => v
 }
 
 function SettingRow({ label, hint, checked, disabled, onChange }: { label: string; hint: string; checked: boolean; disabled: boolean; onChange: (v: boolean) => void }) {
+  const id = useId();
   return (
     <div className="flex items-start justify-between gap-4 px-4 py-3">
       <div className="min-w-0">
-        <div className="text-[13.5px] font-semibold text-ink">{label}</div>
+        <div id={id} className="text-[13.5px] font-semibold text-ink">{label}</div>
         <div className="mt-0.5 text-[12.5px] leading-snug text-muted">{hint}</div>
       </div>
-      <Switch checked={checked} onChange={onChange} disabled={disabled} size="sm" />
+      <Switch checked={checked} onChange={onChange} disabled={disabled} size="sm" labelledBy={id} />
     </div>
   );
 }

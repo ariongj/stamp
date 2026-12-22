@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useId, useEffect, useRef, useState, type ComponentType, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, Archive, Check, ChevronDown, CircleDashed, Ellipsis, Infinity as InfinityIcon, Minus, XCircle } from 'lucide-react';
@@ -207,16 +207,17 @@ export function SelectInput({ invalid, className, children, icon, active, size =
 
 /** Label + hint on the left, switch on the right. */
 export function ToggleRow({ label, hint, checked, onChange, icon }: { label: ReactNode; hint?: ReactNode; checked: boolean; onChange: (v: boolean) => void; icon?: ReactNode }) {
+  const id = useId();
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="flex min-w-0 gap-2.5">
         {icon && <span className={cn('mt-0.5 shrink-0 transition-colors', checked ? 'text-brand-600' : 'text-muted')}>{icon}</span>}
         <div className="min-w-0">
-          <div className="text-[14px] font-semibold text-ink">{label}</div>
+          <div id={id} className="text-[14px] font-semibold text-ink">{label}</div>
           {hint && <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{hint}</p>}
         </div>
       </div>
-      <Switch checked={checked} onChange={onChange} size="sm" />
+      <Switch checked={checked} onChange={onChange} size="sm" labelledBy={id} />
     </div>
   );
 }

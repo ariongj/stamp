@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { ArrowRight, PackageSearch } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { ButtonLink } from '@/components/ui/Button';
@@ -18,7 +18,10 @@ import { StickyBar } from '@/site/components/product/StickyBar';
 import { ProductRail } from '@/site/components/product/ProductRail';
 import { SizeGuide } from '@/site/components/product/SizeGuide';
 import { JerseyPreview } from '@/site/components/product/Personaliser';
+import { flyToCart } from '@/site/motion/fly';
 import { lineImage } from '@/lib/images';
+import { asset } from '@/lib/paths';
+import { thumb } from '@/lib/utils';
 
 export default function ProductPage() {
   const { slug } = useParams();
@@ -65,7 +68,9 @@ function ProductView({ product }: { product: Product }) {
   const pushViewed = useUi((s) => s.pushViewed);
   const addToCart = useUi((s) => s.addToCart);
   const setCartOpen = useUi((s) => s.setCartOpen);
-  const cfg = useConfigurator(product);
+  // a name & number typed on the homepage jersey comes along in the navigation state
+  const typed = (useLocation().state as { print?: { name: string; number: string } } | null)?.print;
+  const cfg = useConfigurator(product, typed);
   const message = useProductMessage(cfg);
   const [guideOpen, setGuideOpen] = useState(false);
   const ctaRef = useRef<HTMLDivElement>(null);
@@ -100,8 +105,9 @@ function ProductView({ product }: { product: Product }) {
       return false;
     }
     addToCart({ productId: product.id, qty: cfg.qty, options: cfg.lineOptions, installation: false });
-    // the cart drawer slides in with the new line — that is the confirmation
-    setCartOpen(true);
+    // the piece flies into the bag, then the cart drawer slides in with the new line — that is the confirmation
+    const ms = flyToCart(galleryRef.current, asset(thumb(lineImage(product, cfg.lineOptions))));
+    window.setTimeout(() => setCartOpen(true), ms);
     return true;
   };
   const dm = () => {

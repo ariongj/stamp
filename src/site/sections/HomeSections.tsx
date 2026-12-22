@@ -1,6 +1,7 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
+import { useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Copy, Phone } from 'lucide-react';
 import type { HomeSection, Product } from '@/lib/types';
 import { Accent, Accordion, Img, Reveal } from '@/components/ui/misc';
@@ -15,7 +16,14 @@ import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
 import { useActiveProducts, useCategories, useSettings } from '@/store/hooks';
-import { isOnSale } from '@/lib/pricing';
+import { discountPct, isOnSale } from '@/lib/pricing';
+import { pctLabel } from '@/site/components/Price';
+import { Burst, Rays } from '@/site/motion/Burst';
+import { Kinetic } from '@/site/motion/Kinetic';
+import { Tape } from '@/site/motion/Tape';
+import { DropRail } from './DropRail';
+import { LiveJersey } from './LiveJersey';
+import { Lookbook } from './Lookbook';
 import { siteDate } from '@/site/components/dates';
 import { cn } from '@/lib/utils';
 import { pluralOne } from '@/site/components/utility/shared';
@@ -43,7 +51,6 @@ const H = defineDict({
     seeJerseys: 'Pogledaj dresove',
     personalise: 'Dodaj ime i broj',
     step: 'Korak',
-    illustrations: 'Ilustracije komada iz prodavnice — prave fotografije stižu sa Instagrama.',
     dropLive: 'Drop je počeo',
   },
   sq: {
@@ -66,7 +73,6 @@ const H = defineDict({
     seeJerseys: 'Shiko dresat',
     personalise: 'Shto emrin & numrin',
     step: 'Hapi',
-    illustrations: 'Ilustrime të pjesëve të dyqanit — fotot reale vijnë nga Instagram-i.',
     dropLive: 'Drop-i nisi',
   },
   en: {
@@ -89,10 +95,12 @@ const H = defineDict({
     seeJerseys: 'Shop jerseys',
     personalise: 'Add name & number',
     step: 'Step',
-    illustrations: 'Illustrations of the shop’s pieces — real photos come from Instagram.',
     dropLive: 'The drop is live',
   },
 });
+
+/** Text on a strip in the shop's own colour: brand-500 always keeps 4.5 : 1 against ink (lib/color.ts). */
+const TAPE_TEXT = 'text-ink';
 
 const EXTERNAL = /^(?:https?:|mailto:|tel:)/i;
 
@@ -121,76 +129,92 @@ export function TrustSection({ data }: { data: DataOf<'trust'>; overlap?: boolea
   if (!items.length) return null;
   const reps = Math.max(1, Math.ceil(10 / items.length));
   const row = Array.from({ length: reps }, () => items).flat();
-  const render = (k: string) => (
-    <div className="flex shrink-0 items-center" aria-hidden={k === 'b' || undefined} inert={k === 'b' || undefined}>
-      {row.map((it, i) => (
-        <span key={`${k}-${i}`} className="flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12">
-          <span className="display whitespace-nowrap text-[30px] text-ink sm:text-[46px]">
-            {l(it.title)}
-            {l(it.text) && <span className="ml-3 text-ink/40">{l(it.text)}</span>}
-          </span>
-          <span className="text-[18px] text-brand-600 sm:text-[26px]">✦</span>
-        </span>
-      ))}
-    </div>
-  );
   return (
-    <section className="group mb-20 overflow-hidden border-b-2 border-ink bg-paper py-4 sm:mb-28 sm:py-6">
-      <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none" style={{ animationDuration: `${Math.max(40, row.length * 4)}s` }}>
-        {render('a')}
-        {render('b')}
-      </div>
+    <section className="relative z-10 mb-16 sm:mb-24">
+      <Tape className="border-y-2 border-ink bg-brand-500 py-3 sm:py-4" speed={2.4}>
+        {row.map((it, i) => (
+          <span key={i} className="flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12">
+            <span className={cn('display whitespace-nowrap text-[34px] sm:text-[54px]', TAPE_TEXT)}>
+              {l(it.title)}
+              {l(it.text) && <span className="ml-3 opacity-60">{l(it.text)}</span>}
+            </span>
+            <span className={cn('text-[18px] sm:text-[26px]', TAPE_TEXT)}>✦</span>
+          </span>
+        ))}
+      </Tape>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Category tiles (4:5)                                                */
+/* Categories: one panel is always open, the others are squeezed        */
 /* ------------------------------------------------------------------ */
 export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
   const l = useL();
   const h = useDict(H);
-  const lang = useLang();
   const cats = useCategories();
   const products = useActiveProducts();
+  const lang = useLang();
+  const [open, setOpen] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
+  // Phones: the panel in the middle of the screen opens by itself while scrolling (the list keeps its height)
+  const { scrollYProgress } = useScroll({ target: list, offset: ['start 45%', 'end 65%'] });
+  useMotionValueEvent(scrollYProgress, 'change', (p) => {
+    if (window.matchMedia('(max-width: 1023px)').matches) setOpen(Math.min(cats.length - 1, Math.max(0, Math.floor(p * cats.length))));
+  });
   return (
     <section className="pb-20 sm:pb-28">
       <div className="container-x">
-        <Reveal>
-          <SectionHeading
-            eyebrow={l(data.eyebrow)}
-            title={l(data.title)}
-            subtitle={l(data.subtitle)}
-            action={
-              <ButtonLink to="/proizvodi" variant="outline" shape="rounded" className="rounded-none!" iconRight={<ArrowRight className="h-4 w-4" />}>
-                {h('shopAll')}
-              </ButtonLink>
-            }
-          />
-        </Reveal>
-        <div className="mt-10 grid grid-cols-2 gap-2 sm:mt-14 sm:gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {cats.map((c, i) => {
-            const n = products.filter((p) => p.categoryId === c.id).length;
-            return (
-              <Reveal key={c.id} delay={(i % 6) * 60}>
-                <Link to={`/proizvodi/${c.slug}`} className="group relative block aspect-[4/5] overflow-hidden bg-sand">
-                  <Img src={c.image} small alt={l(c.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-                  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5 text-white sm:p-5">
-                    <div className="min-w-0">
-                      <div className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-white/70">{h(pluralOne(n, lang) ? 'pieceOne' : 'pieceMany', { n })}</div>
-                      <h3 className="display mt-1 text-[22px] min-[400px]:text-[26px] sm:text-[34px] xl:text-[26px]">{l(c.name)}</h3>
-                    </div>
-                    <span className="mb-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-ink transition-transform duration-300 group-hover:-rotate-45 max-sm:hidden xl:hidden 2xl:grid">
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
+        <SectionHeading
+          eyebrow={l(data.eyebrow)}
+          title={l(data.title)}
+          subtitle={l(data.subtitle)}
+          action={
+            <ButtonLink to="/proizvodi" variant="outline" shape="rounded" className="rounded-none!" iconRight={<ArrowRight className="h-4 w-4" />}>
+              {h('shopAll')}
+            </ButtonLink>
+          }
+        />
       </div>
+      <ul ref={list} className="mt-8 flex flex-col gap-1.5 px-1.5 sm:mt-12 lg:h-[min(76svh,740px)] lg:flex-row">
+        {cats.map((c, i) => {
+          const n = products.filter((p) => p.categoryId === c.id).length;
+          const on = i === open;
+          return (
+            <li
+              key={c.id}
+              onMouseEnter={() => setOpen(i)}
+              onFocus={() => setOpen(i)}
+              className={cn('min-w-0 transition-[flex-grow,height] duration-700 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none max-lg:h-[84px] lg:basis-0', on ? 'max-lg:h-[300px] lg:grow-[5]' : 'lg:grow')}
+            >
+              <Link to={`/proizvodi/${c.slug}`} className="group relative block h-full overflow-hidden bg-ink text-white">
+                <Img
+                  src={c.image}
+                  alt=""
+                  className={cn('absolute inset-0 h-full w-full object-cover transition-[transform,filter,opacity] duration-1000 ease-[cubic-bezier(.16,1,.3,1)] lg:left-1/2 lg:w-[max(100%,46vw)] lg:max-w-none lg:-translate-x-1/2', on ? 'scale-100' : 'scale-110 brightness-[.55]')}
+                />
+                <span className={cn('absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent transition-opacity duration-500', !on && 'opacity-60')} />
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-6">
+                  <h3
+                    className={cn(
+                      'display whitespace-nowrap text-white transition-[font-size] duration-700 ease-[cubic-bezier(.16,1,.3,1)]',
+                      on ? 'text-[52px] sm:text-[72px] lg:text-[min(6.4vw,96px)]' : 'text-[34px] sm:text-[44px] lg:text-[min(3.4vw,52px)] lg:rotate-180 lg:[writing-mode:vertical-rl]',
+                    )}
+                  >
+                    {l(c.name)}
+                  </h3>
+                  <span className={cn('flex shrink-0 items-center gap-3 pb-1 transition-opacity duration-300', on ? 'delay-200' : 'opacity-0 max-lg:hidden')}>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.14em] max-sm:hidden">{h(pluralOne(n, lang) ? 'pieceOne' : 'pieceMany', { n })}</span>
+                    <span className="grid h-12 w-12 place-items-center bg-brand-500 text-ink transition-transform duration-300 group-hover:-rotate-45">
+                      <ArrowRight className="h-6 w-6" />
+                    </span>
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -224,8 +248,32 @@ export function pickProducts(products: Product[], mode: FeatMode, ids: string[])
 }
 
 const MORE: Record<FeatMode, string> = { new: '/drop', sale: '/proizvodi?akcija=1', bestsellers: '/proizvodi?top=1', manual: '/proizvodi' };
-/** The shop's own "Bestsellers of the month" flat-lay (their banner without the baked-in text). */
-const BESTSELLERS_PICTURE = '/images/hero/bestsellers.webp';
+/** The big picture beside the bestsellers. */
+const BESTSELLERS_PICTURE = '/images/look/kick.webp';
+
+/** Two crossing tapes with every reduced piece and its real discount. */
+function SaleTapes({ products }: { products: Product[] }) {
+  const l = useL();
+  const row = products.filter((p) => discountPct(p) > 0);
+  if (!row.length) return null;
+  const items = Array.from({ length: Math.max(1, Math.ceil(8 / row.length)) }, () => row).flat();
+  const strip = (cls: string) =>
+    items.map((p, i) => (
+      <span key={i} className={cn('display flex shrink-0 items-center gap-4 whitespace-nowrap pr-10 text-[30px] sm:text-[46px]', cls)}>
+        {l(p.name)} <span className="bg-ink px-2 text-white">{pctLabel(discountPct(p))}</span>
+      </span>
+    ));
+  return (
+    <div className="relative mb-14 h-[170px] overflow-hidden sm:mb-20 sm:h-[260px]" aria-hidden>
+      <Tape reverse speed={2.6} className="absolute -inset-x-4 top-1/2 -mt-[30px] rotate-[4deg] bg-ink py-3 sm:-mt-[42px] sm:py-4">
+        {strip('text-white [&>span]:bg-brand-500 [&>span]:text-ink')}
+      </Tape>
+      <Tape speed={2.6} className="absolute -inset-x-4 top-1/2 -mt-[30px] -rotate-[3deg] bg-brand-500 py-3 sm:-mt-[42px] sm:py-4">
+        {strip(TAPE_TEXT)}
+      </Tape>
+    </div>
+  );
+}
 
 export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
   const l = useL();
@@ -279,9 +327,12 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
     );
   }
 
+  if (data.mode === 'new') return <DropRail products={list.slice(0, 9)} eyebrow={l(data.eyebrow)} title={l(data.title)} href={more} label={label} />;
+
   const shown = list.slice(0, 8);
   return (
     <section className="pb-20 sm:pb-28">
+      {data.mode === 'sale' && <SaleTapes products={list} />}
       <div className="container-x">
         <Reveal>
           <SectionHeading
@@ -313,48 +364,47 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
 export function PromoSection({ data }: { data: DataOf<'promo'> }) {
   const l = useL();
   const h = useDict(H);
+  const still = !!useReducedMotion();
   const href = data.cta.href.trim() || '/drop';
   return (
-    <section className="pb-20 sm:pb-28">
-      <Reveal>
-        <div className="relative isolate overflow-hidden bg-ink text-white">
-          {data.image && (
-            <>
-              <Img src={data.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45!" />
-              <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/30" />
-            </>
-          )}
-          <div className="container-x grid gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-16">
-            <div className="max-w-2xl">
-              <div className="eyebrow text-brand-400!">{l(data.eyebrow)}</div>
-              <h2 className="display mt-4 text-[48px] text-white sm:text-[76px] lg:text-[92px]">
-                <Accent text={l(data.title)} accentClassName="text-brand-500!" />
-              </h2>
-              {l(data.text) && <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-white/70">{l(data.text)}</p>}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <SmartLink href={href} className={cta('light', 'max-sm:w-full')}>
-                  {l(data.cta.label)} <ArrowRight className="h-4 w-4" />
-                </SmartLink>
-                {data.code && (
-                  <button
-                    onClick={() => {
-                      void navigator.clipboard?.writeText(data.code);
-                      toast.success(h('copied'), { description: data.code });
-                    }}
-                    className="group inline-flex h-14 items-center gap-3 border border-dashed border-white/40 px-5 text-left text-white transition hover:border-white"
-                    title={h('useCode')}
-                  >
-                    <span className="text-[11px] font-semibold uppercase leading-tight tracking-[0.14em] text-white/55">{h('useCode')}</span>
-                    <span className="font-mono text-[15px] font-bold tracking-wider">{data.code}</span>
-                    <Copy className="h-4 w-4 opacity-60 group-hover:opacity-100" />
-                  </button>
-                )}
-              </div>
-            </div>
-            {data.endsAt && <Countdown endsAt={data.endsAt} tone="light" size="lg" liveLabel={h('dropLive')} />}
+    <section className="mb-20 sm:mb-28">
+      <div className="relative isolate overflow-hidden bg-ink text-white">
+        {data.image ? (
+          <>
+            <Img src={data.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55!" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/70" />
+          </>
+        ) : (
+          <Rays still={still} className="-z-10 opacity-45" />
+        )}
+        <div className="container-x flex flex-col items-center py-20 text-center sm:py-28">
+          <div className="eyebrow text-brand-400!">{l(data.eyebrow)}</div>
+          <h2 className="display mt-3 text-[52px] text-white sm:text-[92px] lg:text-[128px]">
+            <Kinetic text={l(data.title)} accentClassName="text-brand-500" />
+          </h2>
+          {data.endsAt && <Countdown endsAt={data.endsAt} tone="light" size="xl" bare liveLabel={h('dropLive')} className="mt-8 flex flex-col items-center sm:mt-10" />}
+          {l(data.text) && <p className="mt-7 max-w-lg text-[16px] leading-relaxed text-white/80">{l(data.text)}</p>}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 max-sm:w-full">
+            <SmartLink href={href} className={cta('light', 'max-sm:w-full')}>
+              {l(data.cta.label)} <ArrowRight className="h-4 w-4" />
+            </SmartLink>
+            {data.code && (
+              <button
+                onClick={() => {
+                  void navigator.clipboard?.writeText(data.code);
+                  toast.success(h('copied'), { description: data.code });
+                }}
+                className="group inline-flex h-14 items-center gap-3 border border-dashed border-white/40 bg-ink/60 px-5 text-left text-white transition hover:border-white"
+                title={h('useCode')}
+              >
+                <span className="text-[11px] font-semibold uppercase leading-tight tracking-[0.14em] text-white/70">{h('useCode')}</span>
+                <span className="font-mono text-[15px] font-bold tracking-wider">{data.code}</span>
+                <Copy className="h-4 w-4 opacity-60 group-hover:opacity-100" />
+              </button>
+            )}
           </div>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }
@@ -388,6 +438,10 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
   const main = cat ? { to: `/proizvodi/${cat.slug}`, label: `${h('see')} ${l(cat.name)}` } : racing ? { to: tagHref('racing'), label: `${h('see')} Racing` } : { to: '/proizvodi', label: h('shopAll') };
   const personalise = linked.find((p) => p.options.some((o) => o.id === 'print') && !p.quoteOnly && p.stock > 0);
 
+  // Jerseys that can carry a name → the shopper types it right here
+  const jerseys = linked.filter((p) => p.printBack?.cut && p.stock > 0);
+  if (jerseys.length) return <LiveJersey jerseys={jerseys} eyebrow={l(data.eyebrow)} title={l(data.title)} subtitle={l(data.subtitle)} allHref={main.to} />;
+
   return (
     <section className="pb-20 sm:pb-28">
       <div className="relative isolate overflow-hidden bg-ink text-white">
@@ -401,7 +455,7 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
           <Reveal>
             <div className="eyebrow text-brand-400!">{l(data.eyebrow)}</div>
             <h2 className="display mt-4 text-[52px] text-white sm:text-[80px] lg:text-[92px]">
-              <Accent text={l(data.title)} accentClassName="text-brand-500!" />
+              <Kinetic text={l(data.title)} accentClassName="text-brand-500" />
             </h2>
             {l(data.subtitle) && <p className="mt-5 max-w-md text-[16px] leading-relaxed text-white/70">{l(data.subtitle)}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
@@ -420,7 +474,7 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
               {tiles.slice(0, 4).map((it, i) => (
                 <Reveal key={i} delay={i * 70}>
                   <Link to={it.product ? `/proizvod/${it.product.slug}` : main.to} className="group block">
-                    <div className="relative aspect-square overflow-hidden bg-sand">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-sand">
                       <Img src={it.image} small alt={l(it.title)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                       {it.product && it.product.stock <= 0 && (
                         <span className="absolute left-2 top-2 bg-ink px-2 py-1 font-display text-[11px] font-extrabold uppercase text-white [font-stretch:75%]">Sold out</span>
@@ -476,9 +530,14 @@ export function ProcessSection({ data }: { data: DataOf<'process'> }) {
 }
 
 /* ------------------------------------------------------------------ */
-/** No project gallery for a streetwear shop — the section renders nothing (kept for the homepage builder). */
-export function ProjectsSection(_props: { data: DataOf<'projects'> }) {
-  return null;
+/* Lookbook: photos with tappable points that open the piece (CMS → Projects) */
+/* ------------------------------------------------------------------ */
+export function ProjectsSection({ data }: { data: DataOf<'projects'> }) {
+  const l = useL();
+  const all = useDb((s) => s.projects);
+  const looks = useMemo(() => all.filter((p) => p.featured && p.image), [all]);
+  if (!looks.length) return null;
+  return <Lookbook looks={looks} eyebrow={l(data.eyebrow)} title={l(data.title)} subtitle={l(data.subtitle)} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -602,7 +661,7 @@ export function FaqSection({ data }: { data: DataOf<'faq'> }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Instagram band — our own garment illustrations, no posts / likes / follower counts */
+/* Instagram band — product photos, no posts / likes / follower counts */
 /* ------------------------------------------------------------------ */
 export function InstagramSection({ data }: { data: DataOf<'instagram'> }) {
   const l = useL();
@@ -632,62 +691,60 @@ export function InstagramSection({ data }: { data: DataOf<'instagram'> }) {
             </a>
           </div>
         </Reveal>
-        <div className="mt-10 grid grid-cols-3 gap-1.5 sm:gap-2 md:grid-cols-6">
-          {images.map((src, i) => (
-            <Reveal key={i} delay={i * 50}>
-              <a href={url} target="_blank" rel="noreferrer" className="group relative block aspect-[4/5] overflow-hidden bg-sand" aria-label={`Instagram @${handle}`}>
-                <Img src={src} small alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <span className="absolute inset-0 grid place-items-center bg-ink/0 text-white opacity-0 transition group-hover:bg-ink/45 group-hover:opacity-100">
-                  <InstagramIcon className="h-7 w-7" />
-                </span>
-              </a>
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-3 text-[12px] text-muted">{h('illustrations')}</p>
       </div>
+      <Tape className="mt-10" speed={2}>
+        {[...images, ...(images.length < 8 ? images : [])].map((src, i) => (
+          <a key={i} href={url} target="_blank" rel="noreferrer" tabIndex={i < images.length ? undefined : -1} className="group relative mr-2 block aspect-[4/5] w-[56vw] shrink-0 overflow-hidden bg-sand sm:mr-3 sm:w-[300px]" aria-label={`Instagram @${handle}`}>
+            <Img src={src} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <span className="absolute inset-0 grid place-items-center bg-ink/0 text-white opacity-0 transition group-hover:bg-ink/45 group-hover:opacity-100">
+              <InstagramIcon className="h-9 w-9" />
+            </span>
+          </a>
+        ))}
+      </Tape>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Final call to action                                                */
+/* Final call to action: the clothes that flew away come back           */
 /* ------------------------------------------------------------------ */
 export function CtaSection({ data }: { data: DataOf<'cta'> }) {
   const l = useL();
   const t = useDict(site);
   const settings = useSettings();
+  const still = !!useReducedMotion();
   const dm = dmUrl(settings);
+  const hero = useDb((s) => s.home.find((x) => x.type === 'hero'));
+  const pieces = (hero?.type === 'hero' ? hero.data.slides.map((x) => x.pieces ?? []).find((x) => x.length > 0) : undefined) ?? [];
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 90%', 'center center'] });
+  const back = useTransform(scrollYProgress, (p) => 1.1 * (1 - p));
   return (
-    <section id="kerkesa" className="scroll-mt-28">
-      <Reveal>
-        <div className="container-x">
-          <div className="relative isolate grid overflow-hidden border-2 border-ink bg-paper lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="relative z-10 p-7 sm:p-12 lg:p-16">
-              <div className="eyebrow">{l(data.eyebrow)}</div>
-              <h2 className="display mt-4 text-[52px] text-ink sm:text-[80px] lg:text-[96px]">
-                <Accent text={l(data.title)} />
-              </h2>
-              {l(data.text) && <p className="mt-5 max-w-md text-[16px] leading-relaxed text-muted">{l(data.text)}</p>}
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/drop" className={cta('dark', 'max-sm:w-full')}>
-                  {t('nav_drop')} <ArrowRight className="h-4 w-4" />
-                </Link>
-                {dm && (
-                  <a href={dm} target="_blank" rel="noreferrer" className={cta('outline', 'max-sm:w-full')}>
-                    <InstagramIcon className="h-[18px] w-[18px]" /> {t('dmCta')}
-                  </a>
-                )}
-              </div>
-            </div>
-            {data.image && (
-              <div className="relative min-h-[300px] border-ink max-lg:border-t-2 lg:border-l-2">
-                <Img src={data.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              </div>
-            )}
-          </div>
+    <section id="kerkesa" ref={ref} className="relative isolate scroll-mt-28 overflow-hidden bg-ink text-white">
+      <Rays still={still} className="-z-20 opacity-60" />
+      {pieces.length > 0 ? (
+        <Burst pieces={pieces.slice(0, 6)} burstKey="cta" progress={back} still={still} className="-z-10" />
+      ) : (
+        data.image && <Img src={data.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40!" />
+      )}
+      <div className="hero-core container-x flex min-h-[620px] flex-col items-center justify-center py-28 text-center sm:min-h-[760px]">
+        <div className="eyebrow rounded-full bg-ink/80 px-3.5 py-1.5 text-brand-400!">{l(data.eyebrow)}</div>
+        <h2 className="display mt-3 max-w-[12ch] text-[64px] text-white sm:text-[112px] lg:text-[148px]">
+          <Kinetic text={l(data.title)} accentClassName="text-brand-500" />
+        </h2>
+        {l(data.text) && <p className="mt-5 max-w-md text-[16px] font-medium leading-relaxed text-white/85">{l(data.text)}</p>}
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link to="/drop" className={cta('light')}>
+            {t('nav_drop')} <ArrowRight className="h-4 w-4" />
+          </Link>
+          {dm && (
+            <a href={dm} target="_blank" rel="noreferrer" className={cta('outlineLight', 'bg-ink/70')}>
+              <InstagramIcon className="h-[18px] w-[18px]" /> {t('dmCta')}
+            </a>
+          )}
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

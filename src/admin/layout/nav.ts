@@ -70,7 +70,7 @@ export const NAV: NavItem[] = [
     children: [
       { to: '/admin/stranice', label: 'nav_pages', module: 'content' },
       { to: '/admin/savjeti', label: 'nav_blog', module: 'content' },
-      { to: '/admin/projekti', label: 'nav_projects', module: 'content', hidden: true },
+      { to: '/admin/projekti', label: 'nav_projects', module: 'content' },
       { to: '/admin/meniji', label: 'nav_menus', module: 'content' },
       { to: '/admin/modeli', label: 'nav_models', module: 'content' },
       { to: '/admin/mediji', label: 'nav_media', module: 'content' },

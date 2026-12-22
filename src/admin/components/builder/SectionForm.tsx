@@ -71,7 +71,7 @@ function HeroForm({ data, set }: { data: DataOf<'hero'>; set: SetData<'hero'> })
     const first = data.slides[0];
     return {
       id: uid('s'),
-      image: first?.image ?? '/images/hero/crew.webp',
+      image: first?.image ?? '/images/hero/smoke.webp',
       eyebrow: emptyL10n(),
       title: { me: B.me.newSlideTitle, sq: B.sq.newSlideTitle, en: B.en.newSlideTitle },
       subtitle: emptyL10n(),
@@ -105,6 +105,7 @@ function HeroForm({ data, set }: { data: DataOf<'hero'>; set: SetData<'hero'> })
           render={(s, up) => (
             <>
               <ImageField label={t('image')} value={s.image} onChange={(image) => up({ image })} aspect="aspect-[16/8]" />
+              <ImageField label={t('cutout')} value={s.model ?? ''} onChange={(model) => up({ model: model || undefined })} aspect="aspect-[16/8]" hint={t('cutoutHint')} />
               <L10nInput label={t('eyebrow')} value={s.eyebrow} onChange={(eyebrow) => up({ eyebrow })} />
               <TitleField value={s.title} onChange={(title) => up({ title })} />
               <L10nInput label={t('subtitle')} value={s.subtitle} onChange={(subtitle) => up({ subtitle })} multiline rows={3} />

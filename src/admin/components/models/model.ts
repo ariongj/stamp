@@ -104,7 +104,7 @@ export const MODEL_ICON: Record<string, ComponentType<{ className?: string }>> =
 export const modelIcon = (source: string) => MODEL_ICON[source] ?? Boxes;
 
 export const EDITORS: Record<string, { to: string; label: 'ed_projects' | 'ed_editor' | 'ed_locations'; usedOn: string[] }> = {
-  projects: { to: '/admin/projekti', label: 'ed_projects', usedOn: ['/projekti', '/'] },
+  projects: { to: '/admin/projekti', label: 'ed_projects', usedOn: ['/'] },
   'home.faq': { to: '/admin/prodavnica/editor', label: 'ed_editor', usedOn: ['/'] },
   'home.services': { to: '/admin/prodavnica/editor', label: 'ed_editor', usedOn: ['/'] },
   'settings.locations': { to: '/admin/konfiguracija/lokacionet', label: 'ed_locations', usedOn: ['/kontakt', '/placanje'] },
@@ -132,7 +132,7 @@ const same = (s: string): L10n => ({ me: s, sq: s, en: s });
 export function entriesOf(m: Pick<ModelX, 'source' | 'entries'>, db: Pick<Db, 'projects' | 'home' | 'settings'>): { count: number; items: EntryPreview[] } {
   switch (m.source) {
     case 'projects': {
-      const items = db.projects.map((p) => ({ id: p.id, title: p.title, sub: same(`${p.location} · ${p.year}`), image: p.image, to: `/admin/projekti?id=${p.id}` }));
+      const items = db.projects.map((p) => ({ id: p.id, title: p.title, sub: same(`${p.hotspots?.length ?? 0} ●`), image: p.image, to: `/admin/projekti?id=${p.id}` }));
       return { count: items.length, items };
     }
     case 'home.faq': {

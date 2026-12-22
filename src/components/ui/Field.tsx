@@ -126,13 +126,14 @@ export function Checkbox({ checked, onChange, label, description, className, dis
   );
 }
 
-export function Switch({ checked, onChange, label, size = 'md', disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; size?: 'sm' | 'md'; disabled?: boolean }) {
+export function Switch({ checked, onChange, label, labelledBy, size = 'md', disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; /** id of the text that names the switch, when it is not in `label` */ labelledBy?: string; size?: 'sm' | 'md'; disabled?: boolean }) {
   return (
     <label className={cn('inline-flex cursor-pointer items-center gap-2.5 select-none', disabled && 'cursor-not-allowed opacity-60')}>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-labelledby={labelledBy}
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(

@@ -38,6 +38,7 @@
   --animate-marquee: marquee 38s linear infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-pop: pop 0.45s var(--ease-out-expo) both;
+  --animate-float: float 8s ease-in-out infinite;
 
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(18px); }
@@ -173,6 +174,46 @@
   .no-print { display: none !important; }
   body { background: #fff !important; }
   .print-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; max-width: none !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: explosion, kinetic headlines (src/site/motion)                */
+/* ------------------------------------------------------------------ */
+.burst-rays {
+  background: repeating-conic-gradient(from 3deg, var(--color-brand-500) 0deg 5deg, transparent 5deg 15deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 26%, rgb(0 0 0 / 0.14) 38%, rgb(0 0 0 / 0.6) 54%, #000 74%);
+  mask-image: radial-gradient(closest-side, transparent 26%, rgb(0 0 0 / 0.14) 38%, rgb(0 0 0 / 0.6) 54%, #000 74%);
+}
+.blast-ring {
+  position: absolute; left: 50%; top: 50%; width: 30vmax; height: 30vmax; margin: -15vmax 0 0 -15vmax;
+  border-radius: 9999px; border: 3vmax solid var(--color-brand-500); opacity: 0;
+  animation: blast-ring 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.blast-shard { position: absolute; left: 50%; top: 50%; opacity: 0; animation: blast-shard 1.25s cubic-bezier(0.12, 0.9, 0.3, 1) both; }
+@keyframes blast-ring {
+  0% { transform: scale(0); opacity: 0.95; border-width: 6vmax; }
+  100% { transform: scale(4.6); opacity: 0; border-width: 0.2vmax; }
+}
+@keyframes blast-shard {
+  0% { transform: translate(0, 0) rotate(0) scale(0.4); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1); opacity: 0; }
+}
+@keyframes float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -12px; rotate: 1.6deg; }
+}
+.kin-rise { transform: translateY(118%) rotate(5deg); transform-origin: 0 100%; transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
+.kin-rise[data-on] { transform: none; }
+.kin-slam { opacity: 0; }
+.kin-slam[data-on] { animation: kin-slam 0.5s cubic-bezier(0.2, 1.1, 0.3, 1) both; }
+@keyframes kin-slam {
+  0% { opacity: 0; transform: scale(2.7) rotate(-3deg); filter: blur(14px); }
+  60% { opacity: 1; transform: scale(0.96) rotate(0.5deg); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kin-rise, .kin-slam { opacity: 1; transform: none; transition: none; animation: none !important; }
 }
 
 /* Hero slider */

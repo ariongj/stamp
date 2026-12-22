@@ -40,31 +40,31 @@ function PrintTexts({ layout, stroke }: { layout: ReturnType<typeof layoutPrint>
  * The jersey's own back photo with the shopper's name & number printed on it, live while they type.
  * Falls back to the product photo for jerseys without a blank-back picture.
  */
-export function JerseyPreview({ product, name, number, className, label, frame = 'square' }: { product: Product; name: string; number: string; className?: string; label?: string; frame?: 'square' | 'portrait' }) {
+export function JerseyPreview({ product, name, number, className, label, frame = 'square', cut }: { product: Product; name: string; number: string; className?: string; label?: string; frame?: 'square' | 'portrait'; /** transparent garment without its ground, when there is one */ cut?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const back = product.printBack;
   const print = useMemo(() => normalizePrint({ name, number }), [name, number]);
   const layout = useMemo(() => layoutPrint(print), [print]);
   const has = !!(layout.name || layout.number);
   return (
-    <div className={cn('relative overflow-hidden bg-sand', className)}>
+    <div className={cn('relative overflow-hidden', cut && back?.cut ? 'drop-shadow-[0_40px_50px_rgb(0_0_0/.55)]' : 'bg-sand', className)}>
       {back ? (
         <svg
-          viewBox="0 0 1000 1000"
+          viewBox="0 0 1000 1250"
           preserveAspectRatio={frame === 'portrait' ? 'xMidYMid slice' : 'xMidYMid meet'}
           className="absolute inset-0 h-full w-full"
           role="img"
           aria-label={[print.name, print.number].filter(Boolean).join(' ') || undefined}
         >
-          <image href={asset(back.image)} width="1000" height="1000" />
+          <image href={asset((cut && back.cut) || back.image)} width="1000" height="1250" />
           {has && (
             <>
               <defs>
-                <mask id={`${id}a`} maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+                <mask id={`${id}a`} maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1250">
                   <PrintTexts layout={layout} />
                 </mask>
                 {back.line && (
-                  <mask id={`${id}b`} maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+                  <mask id={`${id}b`} maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1250">
                     <PrintTexts layout={layout} stroke={12} />
                   </mask>
                 )}
@@ -72,8 +72,8 @@ export function JerseyPreview({ product, name, number, className, label, frame =
               {[...(back.line ? [{ color: back.line, mask: 'b' }] : []), { color: back.ink, mask: 'a' }].map((m) => (
                 <g key={m.mask} mask={`url(#${id}${m.mask})`}>
                   <g style={{ isolation: 'isolate' }}>
-                    <rect width="1000" height="1000" fill={m.color} />
-                    <image href={asset(SHADE)} width="1000" height="1000" style={{ mixBlendMode: 'multiply' }} />
+                    <rect width="1000" height="1250" fill={m.color} />
+                    <image href={asset(SHADE)} width="1000" height="1250" style={{ mixBlendMode: 'multiply' }} />
                   </g>
                 </g>
               ))}

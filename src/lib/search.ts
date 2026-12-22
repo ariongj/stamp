@@ -19,7 +19,7 @@ export function searchProducts(products: Product[], categories: Category[], quer
   for (const p of products) {
     const cat = categories.find((c) => c.id === p.categoryId);
     const name = fold(`${p.name[lang]} ${p.name.me}`);
-    const hay = fold(`${p.name[lang]} ${p.name.me} ${p.name.en} ${p.short[lang]} ${p.sku} ${cat ? `${cat.name[lang]} ${cat.name.me}` : ''}`);
+    const hay = fold(`${p.name[lang]} ${p.name.me} ${p.name.en} ${p.short[lang]} ${p.sku} ${(p.tags ?? []).join(' ')} ${cat ? `${cat.name[lang]} ${cat.name.me}` : ''}`);
     let score = 0;
     let all = true;
     for (const term of terms) {

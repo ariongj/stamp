@@ -1,7 +1,7 @@
 # KONCEPT: streetwear shop + CMS, ready for any name
 
 An unbranded online shop with a full CMS, built to be shown to clients and sold as a concept. It ships with its own
-catalogue of 89 original pieces, so nothing in it belongs to another brand. It is in Albanian by default, with English
+catalogue of 92 pieces shown in real photographs, so nothing in it belongs to another brand. It is in Albanian by default, with English
 one click away and Serbian ready to switch on. Delivery is set up for Kosovo, Albania and North Macedonia with cash on
 delivery.
 
@@ -29,9 +29,11 @@ client. Hosting somewhere else than GitHub Pages: build with `VITE_ORIGIN=https:
 ## What is in it
 
 **Shop**
-- Homepage with campaign slider, New Drop, countdown to the next drop, bestsellers, sale, jersey and racing sections.
+- Homepage that opens with an explosion: models and garments burst out of the page and fly past while scrolling. Then
+  New Drop, countdown, bestsellers, sale, a jersey you can type your name on, racing and a lookbook with tappable pieces.
+- Everything calms down by itself for visitors who ask their device for less motion.
 - Filters by size, line, style, price and stock; search; wishlist; size guide with a fit finder.
-- **Name & number on jerseys** with a live preview printed on the real photo (+5 €).
+- **Name & number on jerseys** with a live preview printed on the photo (+5 €).
 - Colour choice that switches the photo; "notify me" for sold-out pieces.
 - **Order by DM:** the message is written for the customer (piece, size, print, total). While no Instagram is set, the
   button opens a chat demo at `/dm`; once a handle is set it opens the shop's real Instagram chat. WhatsApp buttons
@@ -43,6 +45,7 @@ client. Hosting somewhere else than GitHub Pages: build with `VITE_ORIGIN=https:
 - Products, variants, collections, inventory, restocking, CSV import and export.
 - Discounts and offers with scheduling, customers and segments, analytics, inbox, quotes.
 - Homepage editor with draft, preview and publish; pages, blog, menus, media, staff and roles.
+- Lookbook: upload a photo, click on it to add a dot, pick the piece the dot opens.
 
 Everything runs in the browser and is saved in `localStorage`, so each visitor has their own copy and can't break
 anyone else's. **Rivendos demon** in Settings brings the original data back.
@@ -70,9 +73,9 @@ site to `dist/`.
 | Data in the browser | Database and API |
 | Demo login | Real accounts and passwords |
 | Simulated card payment | A bank's payment gateway |
-| 3D product pictures | The client's own products and photos |
+| Stock photos of clothes and models | Photos of the client's own products |
 | Sample delivery fees, terms and policies | The client's own, checked by them |
 | Hidden from Google (`robots`) | Remove the line in `index.html` and `public/robots.txt` |
 
-See `DEMO_SCRIPT.md` for a 10-minute walkthrough, `scripts/render/` for how the pictures are made and `CREDITS.md` for
+See `DEMO_SCRIPT.md` for a 10-minute walkthrough, `scripts/photos/` for how the pictures are made and `CREDITS.md` for
 licences.
