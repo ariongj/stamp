@@ -2,17 +2,21 @@
 // history, team, years or numbers (the piece count below is the live catalogue).
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Send, Truck, Wallet } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Send, Truck, Wallet } from 'lucide-react';
 import { Accent, Img, Reveal } from '@/components/ui/misc';
 import { buttonClass } from '@/components/ui/Button';
 import { InstagramIcon } from '@/components/brand/Social';
-import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
+import { SectionHeading } from '@/site/components/SectionHeading';
+import { Kinetic } from '@/site/motion/Kinetic';
+import { PageStage } from '@/site/motion/Stage';
+import { LEADS, useCast } from '@/site/motion/cast';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { DmBand, Slogans } from '@/site/components/company/Blocks';
 import { brandHref, brandRows, dmUrl, igHandle, igUrl } from '@/site/components/utility/shop';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useActiveProducts, useCategories, useSettings } from '@/store/hooks';
+import { cn } from '@/lib/utils';
 
 const T = defineDict({
   me: {
@@ -86,6 +90,7 @@ export default function About() {
   const ig = igUrl(settings);
   const dm = dmUrl(settings);
   usePageTitle(t('title'));
+  const cast = useCast(LEADS.about);
 
   const facts = [
     { icon: Truck, title: t('f1t'), text: t('f1') },
@@ -95,35 +100,21 @@ export default function About() {
 
   return (
     <>
-      {/* Hero — campaign picture */}
-      <section className="relative isolate overflow-hidden bg-ink text-white">
-        <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-1/2">
-          <Img src="/images/hero/coats.webp" eager alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent lg:bg-gradient-to-r lg:from-ink lg:via-ink/0 lg:via-25%" />
-        </div>
-        <div className="container-x relative -mt-16 pb-16 sm:-mt-24 sm:pb-20 lg:mt-0 lg:flex lg:min-h-[640px] lg:flex-col lg:justify-center lg:py-20">
-          <div className="lg:max-w-[48%]">
-            <Breadcrumbs tone="light" items={[{ label: t('title') }]} />
-            <div className="eyebrow mt-10 text-brand-400!">{settings.companyName}</div>
-            <h1 className="display mt-4 text-[72px] text-white sm:text-[120px] lg:text-[140px]">{t('title')}</h1>
-            <p className="mt-6 max-w-md text-[17px] font-medium text-white/75 sm:text-[19px]">
-              <Accent text={t('intro')} accentClassName="text-brand-400!" />
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageStage tall crumbs={[{ label: t('title') }]} eyebrow={settings.companyName} title={t('title')} cast={cast}>
+        <p className="display mt-4 text-[30px] text-white sm:text-[40px]">
+          <Accent text={t('intro')} accentClassName="text-brand-500!" />
+        </p>
+      </PageStage>
 
       {/* The shop in two sentences — Settings → About text */}
-      <section className="border-b-2 border-ink">
-        <div className="container-x py-16 sm:py-24">
-          <Reveal>
-            <p className="display max-w-5xl text-[34px] text-ink sm:text-[50px] lg:text-[60px]">{l(settings.about)}</p>
-          </Reveal>
-        </div>
+      <section className="container-x py-20 sm:py-32">
+        <p className="display text-[40px] leading-[1.02] text-ink sm:text-[64px] lg:text-[84px] xl:text-[96px]">
+          <Kinetic text={l(settings.about)} />
+        </p>
       </section>
 
       {/* Streetwear · football · racing */}
-      <section className="container-x pt-16 sm:pt-24">
+      <section className="container-x">
         <Reveal>
           <SectionHeading eyebrow={t('whatEyebrow')} title={t('whatTitle')} />
         </Reveal>
@@ -135,12 +126,14 @@ export default function About() {
         <Reveal>
           <SectionHeading eyebrow={t('howEyebrow')} title={t('howTitle')} />
         </Reveal>
-        <div className="mt-10 grid border-t-2 border-ink sm:mt-14 md:grid-cols-3">
+        <div className="mt-10 grid gap-2 sm:mt-14 sm:gap-3 md:grid-cols-3">
           {facts.map((f, i) => (
-            <Reveal key={f.title} delay={i * 80} className="border-b border-line py-8 md:border-b-0 md:py-10 md:pr-8 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:pl-8">
-              <f.icon className="h-7 w-7 text-brand-600" />
-              <h3 className="display mt-5 text-[30px] text-ink sm:text-[34px]">{f.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{f.text}</p>
+            <Reveal key={f.title} delay={i * 80} className={cn('flex min-h-[260px] flex-col justify-between gap-10 p-6 sm:p-7 lg:min-h-[340px]', ['bg-ink text-white', 'bg-brand-600 text-white', 'bg-sand-2 text-ink'][i % 3])}>
+              <f.icon className="h-14 w-14" strokeWidth={1.4} />
+              <div>
+                <h3 className="display text-[36px] sm:text-[44px]">{f.title}</h3>
+                <p className="mt-3 text-[15.5px] font-medium leading-relaxed">{f.text}</p>
+              </div>
             </Reveal>
           ))}
         </div>
@@ -159,7 +152,7 @@ export default function About() {
       </section>
 
       {/* Lines in the live catalogue */}
-      <section className="container-x pt-20 sm:pt-28">
+      <section className="container-x overflow-x-clip pt-20 sm:pt-28">
         <Reveal>
           <SectionHeading
             eyebrow={t('brandsEyebrow')}
@@ -172,19 +165,31 @@ export default function About() {
             }
           />
         </Reveal>
-        <ul className="mt-10 grid grid-cols-2 border-l border-t border-line sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-10 border-t-2 border-ink sm:mt-14">
           {brands.map((b) => (
-            <li key={b.name}>
-              <Link to={brandHref(b.name)} className="group flex h-full flex-col justify-between gap-6 border-b border-r border-line p-4 transition-colors hover:bg-white sm:p-5">
-                <span className="display text-[28px] text-ink transition-colors group-hover:text-brand-600 sm:text-[32px]">{b.name}</span>
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">{t('pieces', { n: b.count })}</span>
+            <li key={b.name} className="border-b border-line">
+              <Link to={brandHref(b.name)} className="group relative flex items-center gap-4 py-3 sm:gap-8 sm:py-4">
+                <span aria-hidden className="absolute inset-y-0 -left-[50vw] -right-[50vw] origin-left bg-ink transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] [transform:scaleX(0)] group-hover:[transform:scaleX(1)] group-focus-visible:[transform:scaleX(1)]" />
+                <span className="display relative min-w-0 flex-1 truncate text-[52px] text-ink transition-colors duration-300 group-hover:text-white group-focus-visible:text-white sm:text-[84px] xl:text-[112px]">{b.name}</span>
+                <span className="relative hidden gap-1.5 sm:flex">
+                  {products
+                    .filter((p) => p.vendor === b.name && p.images[0])
+                    .slice(0, 5)
+                    .map((p, i) => (
+                      <span key={p.id} className={cn('h-20 w-16 overflow-hidden bg-sand lg:h-28 lg:w-[88px]', i > 2 && 'max-lg:hidden', i > 3 && 'max-xl:hidden')}>
+                        <Img src={p.images[0]} small alt="" className="h-full w-full object-cover" />
+                      </span>
+                    ))}
+                </span>
+                <span className="relative min-w-12 shrink-0 whitespace-nowrap text-right text-[13px] font-bold tabular-nums text-muted transition-colors duration-300 group-hover:text-white group-focus-visible:text-white sm:min-w-16">{t('pieces', { n: b.count })}</span>
+                <ArrowUpRight className="relative h-6 w-6 shrink-0 text-ink transition-colors duration-300 group-hover:text-white group-focus-visible:text-white max-sm:hidden" />
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <DmBand className="mt-20 sm:mt-28" image="/images/hero/smoke.webp" />
+      <DmBand model="leather" />
     </>
   );
 }

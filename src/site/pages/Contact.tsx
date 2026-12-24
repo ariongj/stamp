@@ -6,7 +6,9 @@ import { Accordion, Reveal } from '@/components/ui/misc';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '@/components/brand/Social';
 import { waHref } from '@/site/components/quote';
 import { site } from '@/i18n/site';
-import { PageHero, SectionHeading } from '@/site/components/SectionHeading';
+import { SectionHeading } from '@/site/components/SectionHeading';
+import { PageStage } from '@/site/motion/Stage';
+import { LEADS, useCast } from '@/site/motion/cast';
 import { ContactForm } from '@/site/components/utility/ContactForm';
 import { dmUrl, igHandle, igUrl } from '@/site/components/utility/shop';
 import { useHomeData } from '@/site/components/company/data';
@@ -81,16 +83,16 @@ function Channel({ href, icon: Icon, label, value, note, primary }: { href: stri
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-      className={cn('group flex h-full flex-col justify-between gap-8 p-6 transition-colors sm:p-7', primary ? 'bg-ink text-white hover:bg-ink-soft' : 'border border-line bg-white text-ink hover:border-ink')}
+      className={cn('group flex h-full flex-col justify-between gap-8 p-6 transition-colors sm:p-7', primary ? 'min-h-[340px] bg-brand-600 text-white hover:bg-ink lg:min-h-[460px]' : 'border border-line bg-white text-ink hover:border-ink')}
     >
       <div className="flex items-start justify-between gap-4">
-        <Icon className={cn('h-7 w-7', primary ? 'text-white' : 'text-ink')} />
-        <ArrowUpRight className={cn('h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5', primary ? 'text-white/60' : 'text-ink/30')} />
+        <Icon className={primary ? 'h-12 w-12 text-white' : 'h-7 w-7 text-ink'} />
+        <ArrowUpRight className={cn('h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5', primary ? 'h-10! w-10! text-white' : 'text-ink/30')} />
       </div>
       <div className="min-w-0">
-        <div className={cn('text-[11px] font-bold uppercase tracking-[0.18em]', primary ? 'text-white/55' : 'text-muted')}>{label}</div>
-        <div className={cn('display mt-2 break-words', primary ? 'text-[40px] sm:text-[52px]' : 'text-[26px] sm:text-[30px]')}>{value}</div>
-        {note && <p className={cn('mt-2 max-w-sm text-[14.5px] leading-relaxed', primary ? 'text-white/70' : 'text-muted')}>{note}</p>}
+        <div className={cn('text-[11px] font-bold uppercase tracking-[0.18em]', primary ? 'text-white' : 'text-muted')}>{label}</div>
+        <div className={cn('display mt-2 break-words', primary ? 'text-[min(12vw,56px)] sm:text-[84px] xl:text-[104px]' : 'text-[26px] sm:text-[30px]')}>{value}</div>
+        {note && <p className={cn('mt-2 max-w-sm text-[14.5px] leading-relaxed', primary ? 'text-[16px]! font-medium text-white' : 'text-muted')}>{note}</p>}
       </div>
     </a>
   );
@@ -103,6 +105,7 @@ export default function Contact() {
   const settings = useSettings();
   const faq = useHomeData('faq');
   usePageTitle(t('title'));
+  const cast = useCast(LEADS.contact);
 
   const dm = dmUrl(settings);
   const ig = igUrl(settings);
@@ -116,46 +119,24 @@ export default function Contact() {
 
   return (
     <>
-      <PageHero crumbs={[{ label: t('title') }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
+      <PageStage crumbs={[{ label: t('title') }]} eyebrow={t('eyebrow')} title={t('title')} text={t('subtitle')} cast={cast} />
 
       <section className="container-x pt-10 sm:pt-14">
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className={cn('grid gap-3', dm && 'lg:grid-cols-[2fr_1fr]')}>
           {dm && (
-            <Reveal className="md:col-span-2 lg:row-span-2">
+            <Reveal className="h-full">
               <Channel href={dm} icon={InstagramIcon} label={t('dmTitle')} value={`@${handle}`} note={t('dmText')} primary />
             </Reveal>
           )}
-          {fb && (
-            <Reveal delay={60}>
-              <Channel href={fb} icon={FacebookIcon} label={t('fb')} value={settings.companyName} note={t('fbText')} />
-            </Reveal>
-          )}
-          {email && (
-            <Reveal delay={120}>
-              <Channel href={`mailto:${email}`} icon={Mail} label={t('email')} value={email} />
-            </Reveal>
-          )}
-          {/* Shown automatically once the shop adds them in CMS → Konfigurimet */}
-          {phone && (
-            <Reveal>
-              <Channel href={`tel:${phone.replace(/[^\d+]/g, '')}`} icon={Phone} label={t('phone')} value={phone} />
-            </Reveal>
-          )}
-          {wa && (
-            <Reveal>
-              <Channel href={waHref(settings, ts('waGeneral'))} icon={WhatsAppIcon} label={t('whatsapp')} value={wa} />
-            </Reveal>
-          )}
-          {place && (
-            <Reveal>
-              <Channel href={mapUrl || `https://www.google.com/maps/search/${encodeURIComponent(place)}`} icon={MapPin} label={t('address')} value={place} note={t('map')} />
-            </Reveal>
-          )}
-          {!dm && ig && (
-            <Reveal>
-              <Channel href={ig} icon={InstagramIcon} label="Instagram" value={`@${handle}`} />
-            </Reveal>
-          )}
+          {/* the other channels share the height of the big one; phone, WhatsApp and address appear once the CMS has them */}
+          <div className={cn('grid auto-rows-fr gap-3', !dm && 'md:grid-cols-2 lg:grid-cols-3')}>
+            {fb && <Channel href={fb} icon={FacebookIcon} label={t('fb')} value={settings.companyName} note={t('fbText')} />}
+            {email && <Channel href={`mailto:${email}`} icon={Mail} label={t('email')} value={email} />}
+            {phone && <Channel href={`tel:${phone.replace(/[^\d+]/g, '')}`} icon={Phone} label={t('phone')} value={phone} />}
+            {wa && <Channel href={waHref(settings, ts('waGeneral'))} icon={WhatsAppIcon} label={t('whatsapp')} value={wa} />}
+            {place && <Channel href={mapUrl || `https://www.google.com/maps/search/${encodeURIComponent(place)}`} icon={MapPin} label={t('address')} value={place} note={t('map')} />}
+            {!dm && ig && <Channel href={ig} icon={InstagramIcon} label="Instagram" value={`@${handle}`} />}
+          </div>
         </div>
       </section>
 

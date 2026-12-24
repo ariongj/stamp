@@ -65,6 +65,8 @@ export function Footer() {
   const l = useL();
   const settings = useSettings();
   const menu = useNavMenu('footer');
+  // one grid column per menu group (built-in columns: two)
+  const cols = menu.length ? Math.min(4, menu.filter((n) => n.children.length).length + (menu.some((n) => !n.children.length) ? 1 : 0)) : 2;
   const year = new Date().getFullYear();
   const ig = igUrl(settings);
   const handle = igHandle(settings);
@@ -84,8 +86,8 @@ export function Footer() {
         </div>
 
         {/* Columns */}
-        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:[grid-template-columns:minmax(0,1.7fr)_repeat(var(--cols),minmax(0,1fr))_minmax(0,1.3fr)] lg:gap-x-10" style={{ ['--cols' as string]: cols }}>
+          <div className="max-lg:col-span-2">
             <p className="max-w-sm text-[15px] leading-relaxed text-white/70">{l(settings.about)}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {ig && (
@@ -113,7 +115,7 @@ export function Footer() {
 
           {menu.length ? <MenuColumns nodes={menu} /> : <DefaultColumns />}
 
-          <div className="lg:col-span-4">
+          <div className="max-lg:col-span-2">
             <h3 className={headCls}>{t('footer_contact')}</h3>
             <ul className="space-y-3.5 text-[14.5px] text-white/80">
               {dm && (
@@ -222,7 +224,6 @@ function FooterLink({ node, className, children }: { node: Pick<NavNode, 'to' | 
 
 /**
  * Top-level items with sub-links become columns (heading + links); loose top-level links share one column.
- * Columns fill the two middle slots of the grid (1 | 2 stacked for three columns).
  */
 function MenuColumns({ nodes }: { nodes: NavNode[] }) {
   const l = useL();
@@ -232,36 +233,30 @@ function MenuColumns({ nodes }: { nodes: NavNode[] }) {
     if (loose.length) out.push({ id: 'loose', heading: '', to: '', external: false, links: loose });
     return out;
   }, [nodes, l]);
-  const split = Math.ceil(groups.length / 2);
-  const slots = groups.length === 1 ? [groups] : [groups.slice(0, split), groups.slice(split)];
   return (
     <>
-      {slots.map((slot, si) => (
-        <div key={si} className={groups.length === 1 ? 'lg:col-span-4' : 'lg:col-span-2'}>
-          {slot.map((g, gi) => (
-            <div key={g.id}>
-              {g.heading && (
-                <h3 className={cn(headCls, gi > 0 && 'mt-8')}>
-                  {g.to ? (
-                    <FooterLink node={g} className="transition-colors hover:text-white/80">
-                      {g.heading}
-                    </FooterLink>
-                  ) : (
-                    g.heading
-                  )}
-                </h3>
+      {groups.map((g) => (
+        <div key={g.id} className="min-w-0">
+          {g.heading && (
+            <h3 className={headCls}>
+              {g.to ? (
+                <FooterLink node={g} className="transition-colors hover:text-white/80">
+                  {g.heading}
+                </FooterLink>
+              ) : (
+                g.heading
               )}
-              <ul className={cn('space-y-2.5 text-[14.5px]', !g.heading && gi > 0 && 'mt-8')}>
-                {g.links.map((n) => (
-                  <li key={n.id}>
-                    <FooterLink node={n} className={isPromo(n) ? 'link-u font-semibold text-brand-400 hover:text-white' : linkCls}>
-                      {l(n.label)}
-                    </FooterLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            </h3>
+          )}
+          <ul className="space-y-2.5 text-[14.5px]">
+            {g.links.map((n) => (
+              <li key={n.id}>
+                <FooterLink node={n} className={isPromo(n) ? 'link-u font-semibold text-brand-400 hover:text-white' : linkCls}>
+                  {l(n.label)}
+                </FooterLink>
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
     </>
@@ -277,7 +272,7 @@ function DefaultColumns() {
   const pages = useMemo(() => allPages.filter((p) => p.published && p.showInFooter), [allPages]);
   return (
     <>
-      <div className="lg:col-span-2">
+      <div className="min-w-0">
         <h3 className={headCls}>{t('footer_shop')}</h3>
         <ul className="space-y-2.5 text-[14.5px]">
           <li>
@@ -300,7 +295,7 @@ function DefaultColumns() {
         </ul>
       </div>
 
-      <div className="lg:col-span-2">
+      <div className="min-w-0">
         <h3 className={headCls}>{t('footer_help')}</h3>
         <ul className="space-y-2.5 text-[14.5px]">
           {[

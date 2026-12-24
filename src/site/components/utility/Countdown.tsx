@@ -30,7 +30,7 @@ export function dropDate(d: Date, lang: keyof typeof DAYS) {
   return `${head} · ${time}`;
 }
 
-const SIZE = { md: 'text-[48px] sm:text-[76px]', lg: 'text-[52px] sm:text-[96px] xl:text-[112px]', xl: 'text-[56px] sm:text-[120px] lg:text-[152px]' };
+const SIZE = { sm: 'text-[30px] sm:text-[40px]', md: 'text-[48px] sm:text-[76px]', lg: 'text-[52px] sm:text-[96px] xl:text-[112px]', xl: 'text-[56px] sm:text-[120px] lg:text-[152px]' };
 
 /** Ticks every second; respects the weekly roll-forward of nextDropAt(). */
 export function useDropCountdown(endsAt: string | undefined) {
@@ -52,7 +52,7 @@ export function useDropCountdown(endsAt: string | undefined) {
 }
 
 /** Giant DD:HH:MM:SS countdown with the drop date underneath ("E premte, 6 nëntor · 20:00"). */
-export function Countdown({ endsAt, tone = 'dark', size = 'md', liveLabel, bare, className }: { endsAt: string; tone?: 'dark' | 'light'; size?: 'md' | 'lg' | 'xl'; liveLabel?: string; /** no "next drop" line (the section says it already) until the drop is live */ bare?: boolean; className?: string }) {
+export function Countdown({ endsAt, tone = 'dark', size = 'md', liveLabel, bare, className }: { endsAt: string; tone?: 'dark' | 'light'; size?: 'sm' | 'md' | 'lg' | 'xl'; liveLabel?: string; /** no "next drop" line (the section says it already) until the drop is live */ bare?: boolean; className?: string }) {
   const t = useDict(T);
   const lang = useLang();
   const cd = useDropCountdown(endsAt);

@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowRight, ChevronRight, FileSearch, FileText, Mail, Phone, RefreshCw } from 'lucide-react';
+import { ArrowRight, ChevronRight, FileText, Mail, Phone, RefreshCw } from 'lucide-react';
 import { InstagramIcon } from '@/components/brand/Social';
 import { dmUrl } from '@/site/components/utility/shop';
 import { site } from '@/i18n/site';
 import { Markdown } from '@/components/ui/Markdown';
 import { ButtonLink } from '@/components/ui/Button';
-import { PageHero } from '@/site/components/SectionHeading';
+import { PageStage } from '@/site/motion/Stage';
+import { LEADS, useCast } from '@/site/motion/cast';
 import { NotFoundBlock } from '@/site/components/content/NotFoundBlock';
 import { C } from '@/site/components/content/dict';
 import { telHref } from '@/site/components/content/posts';
@@ -74,6 +75,7 @@ export default function CmsPageView() {
   const dm = dmUrl(settings);
   const phone = (settings.phone ?? '').trim();
   const all = useDb((s) => s.pages);
+  const cast = useCast(LEADS.page);
   const published = useMemo(() => all.filter((p) => p.published), [all]);
   const page = published.find((p) => p.slug === slug);
   usePageTitle(page ? l(page.title) : t('nf_eyebrow'));
@@ -110,16 +112,15 @@ export default function CmsPageView() {
   if (!page) {
     return (
       <NotFoundBlock
-        icon={<FileSearch className="h-7 w-7" />}
         eyebrow={t('nf_eyebrow')}
         title={t('nf_title')}
         text={t('nf_text')}
         actions={
           <>
-            <ButtonLink to="/" variant="dark" iconRight={<ArrowRight className="h-4 w-4" />}>
+            <ButtonLink to="/" variant="light" size="lg" shape="rounded" className="h-14 rounded-none!" iconRight={<ArrowRight className="h-4 w-4" />}>
               {c('home')}
             </ButtonLink>
-            <ButtonLink to="/kontakt" variant="outline">
+            <ButtonLink to="/kontakt" variant="outlineLight" size="lg" shape="rounded" className="h-14 rounded-none!">
               {t('nf_contact')}
             </ButtonLink>
           </>
@@ -134,12 +135,17 @@ export default function CmsPageView() {
 
   return (
     <>
-      <PageHero eyebrow={t('eyebrow')} title={title} crumbs={[{ label: title }]}>
-        <div className="mt-6 inline-flex items-center gap-2 bg-white px-3.5 py-2 text-[13px] font-semibold text-muted ring-1 ring-line">
-          <RefreshCw className="h-3.5 w-3.5 text-brand-600" />
-          <time dateTime={page.updatedAt}>{t('updated', { date: siteDate(page.updatedAt, lang) })}</time>
-        </div>
-      </PageHero>
+      <PageStage
+        crumbs={[{ label: title }]}
+        eyebrow={
+          <>
+            <RefreshCw className="h-3.5 w-3.5 text-brand-500" />
+            <time dateTime={page.updatedAt}>{t('updated', { date: siteDate(page.updatedAt, lang) })}</time>
+          </>
+        }
+        title={title}
+        cast={cast}
+      />
 
       <section className="py-14 sm:py-20">
         <div className="container-x grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-20">

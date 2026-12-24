@@ -7,7 +7,9 @@ import { ArrowRight, Ruler, Shirt, ShoppingBag, Repeat2, Wallet } from 'lucide-r
 import { Accordion, Reveal } from '@/components/ui/misc';
 import { buttonClass } from '@/components/ui/Button';
 import { InstagramIcon } from '@/components/brand/Social';
-import { PageHero, SectionHeading } from '@/site/components/SectionHeading';
+import { SectionHeading } from '@/site/components/SectionHeading';
+import { PageStage } from '@/site/motion/Stage';
+import { LEADS, useCast } from '@/site/motion/cast';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { DmBand } from '@/site/components/company/Blocks';
 import { pad2, useHomeData } from '@/site/components/company/data';
@@ -141,6 +143,9 @@ const T = defineDict({
 
 const btn = (variant: 'dark' | 'outline' | 'light') => buttonClass({ variant, size: 'lg', shape: 'rounded', className: 'rounded-none! h-14 px-7 uppercase tracking-[0.06em]' });
 
+/** Step panels: paper, black, red, white … */
+const STEP_TONES = ['bg-sand-2 text-ink', 'bg-ink text-white', 'bg-brand-600 text-white', 'bg-white text-ink ring-1 ring-inset ring-line'];
+
 export default function Services() {
   const t = useDict(T);
   const ts = useDict(site);
@@ -168,22 +173,25 @@ export default function Services() {
     },
   ];
   const free = settings.freeShippingThreshold;
+  const cast = useCast(LEADS.services);
 
   return (
     <>
-      <PageHero crumbs={[{ label: t('title') }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} image="/images/hero/coats.webp" />
+      <PageStage crumbs={[{ label: t('title') }]} eyebrow={t('eyebrow')} title={t('title')} text={t('subtitle')} cast={cast} />
 
       {process && process.steps.length > 0 && (
         <section className="container-x pt-16 sm:pt-24">
           <Reveal>
             <SectionHeading eyebrow={t('stepsEyebrow')} title={t('stepsTitle')} />
           </Reveal>
-          <ol className={cn('mt-10 grid border-t-2 border-ink sm:mt-14', process.steps.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3')}>
+          <ol className={cn('mt-10 grid gap-2 sm:mt-14 sm:gap-3', process.steps.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3')}>
             {process.steps.map((s, i) => (
-              <Reveal as="li" key={i} delay={i * 90} className="border-b border-line py-8 md:border-b-0 md:py-10 md:pr-8 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:pl-8">
-                <span className="display text-[88px] leading-[0.8] text-ink sm:text-[112px]">{pad2(i + 1)}</span>
-                <h3 className="display mt-6 text-[30px] text-ink sm:text-[34px]">{l(s.title)}</h3>
-                <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted">{l(s.text)}</p>
+              <Reveal as="li" key={i} delay={i * 90} className={cn('flex min-h-[320px] flex-col justify-between gap-8 p-6 sm:min-h-[420px] sm:p-7', STEP_TONES[i % STEP_TONES.length])}>
+                <span className="display text-[150px] leading-[0.74] sm:text-[190px]">{i + 1}</span>
+                <div>
+                  <h3 className="display text-[36px] sm:text-[42px]">{l(s.title)}</h3>
+                  <p className="mt-3 max-w-sm text-[15px] font-medium leading-relaxed">{l(s.text)}</p>
+                </div>
               </Reveal>
             ))}
           </ol>
@@ -303,7 +311,7 @@ export default function Services() {
         </section>
       )}
 
-      <DmBand className="mt-20 sm:mt-28" />
+      <DmBand />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { useReducedMotion } from 'motion/react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, ArrowUpRight, ChevronDown, Search, SearchX, Sparkles, X } from 'lucide-react';
@@ -5,10 +6,12 @@ import type { Product } from '@/lib/types';
 import { Accent, Img } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { Burst, Rays } from '@/site/motion/Burst';
+import { LEADS, castOf } from '@/site/motion/cast';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CategoryTiles } from '@/site/components/utility/CategoryTiles';
 import { ProductGrid } from '@/site/components/utility/ProductGrid';
-import { CtaBand } from '@/site/components/utility/CtaBand';
+import { PopBand } from '@/site/motion/Stage';
 import { POPULAR_SEARCHES, diverseBestsellers, pluralOne } from '@/site/components/utility/shared';
 import { priceByDm } from '@/site/components/Price';
 import { InstagramIcon } from '@/components/brand/Social';
@@ -234,16 +237,26 @@ export default function SearchPage() {
   };
 
   const hasQuery = q.length > 0;
+  const still = !!useReducedMotion();
+  const found = useMemo(() => castOf(results.length ? results : products, results.length ? [] : LEADS.top), [results, products]);
   const noResults = hasQuery && results.length === 0;
 
   return (
     <>
       {/* ---------------------------------------------------------------- Search header */}
-      <section className="border-b border-line bg-paper">
-        <div className="container-x pb-8 pt-8 sm:pb-10 sm:pt-12">
-          <Breadcrumbs items={[{ label: t('title') }]} />
+      <section className="relative isolate overflow-hidden bg-ink text-white">
+        {/* what is found flies around; every new search is a new explosion */}
+        <div className="absolute inset-y-0 right-0 -z-10 w-[46%] max-lg:hidden">
+          <div className="absolute inset-0 overflow-hidden">
+            <Rays still={still} className="opacity-70" />
+            <div className="absolute inset-0 bg-gradient-to-r from-ink to-transparent to-45%" />
+          </div>
+          <Burst pieces={found.pieces} model={found.model} front={found.front} burstKey={`${found.model}${found.front}${found.pieces.join()}`} still={still} />
+        </div>
+        <div className="container-x pb-10 pt-5 sm:pb-14 sm:pt-7 lg:min-h-[420px] lg:pr-[44%]">
+          <Breadcrumbs tone="light" items={[{ label: t('title') }]} />
           <h1 className="sr-only">{urlQ ? `${t('title')}: ${urlQ}` : t('title')}</h1>
-          <div className="eyebrow mb-4 mt-8 sm:mt-10">{t('eyebrow')}</div>
+          <div className="eyebrow mb-4 mt-12 text-brand-400! sm:mt-20">{t('eyebrow')}</div>
 
           <form
             role="search"
@@ -251,9 +264,9 @@ export default function SearchPage() {
               e.preventDefault();
               input.current?.blur();
             }}
-            className="group flex items-center gap-3 border-b-2 border-ink/80 pb-3 transition-colors focus-within:border-ink sm:gap-5 sm:pb-4"
+            className="group flex items-center gap-3 border-b-2 border-white/70 pb-3 transition-colors focus-within:border-white sm:gap-5 sm:pb-4"
           >
-            <Search className="h-6 w-6 shrink-0 text-muted transition-colors group-focus-within:text-ink sm:h-9 sm:w-9" strokeWidth={1.75} />
+            <Search className="h-6 w-6 shrink-0 text-white/60 transition-colors group-focus-within:text-white sm:h-9 sm:w-9" strokeWidth={1.75} />
             <input
               ref={input}
               value={value}
@@ -264,7 +277,7 @@ export default function SearchPage() {
               enterKeyHint="search"
               autoComplete="off"
               spellCheck={false}
-              className="display min-w-0 flex-1 bg-transparent text-[30px] leading-tight text-ink outline-none placeholder:text-muted/45 sm:text-[52px] lg:text-[60px]"
+              className="display min-w-0 flex-1 bg-transparent text-[36px] leading-tight text-white outline-none placeholder:text-white/45 sm:text-[60px] lg:text-[72px]"
             />
             {value && (
               <button
@@ -275,14 +288,14 @@ export default function SearchPage() {
                 }}
                 aria-label={t('clear')}
                 title={t('clear')}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-ink/[0.06] hover:text-ink sm:h-12 sm:w-12"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/15 sm:h-12 sm:w-12"
               >
                 <X className="h-5 w-5 sm:h-6 sm:w-6" />
               </button>
             )}
             <button
               type="submit"
-              className="hidden h-12 shrink-0 items-center gap-2 bg-ink px-6 font-display text-[15px] font-extrabold uppercase tracking-[0.06em] text-paper transition-colors [font-stretch:75%] hover:bg-ink-soft sm:inline-flex"
+              className="hidden h-12 shrink-0 items-center gap-2 bg-paper px-6 font-display text-[15px] font-extrabold uppercase tracking-[0.06em] text-ink transition-colors [font-stretch:75%] hover:bg-white sm:inline-flex"
             >
               {t('submit')}
               <ArrowRight className="h-4 w-4" />
@@ -291,19 +304,20 @@ export default function SearchPage() {
 
           {/* Summary + sort */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <p className="text-[15px] text-muted" aria-live="polite">
+            <p className="text-[15px] text-white/75" aria-live="polite">
               {hasQuery ? (
                 <>
-                  <span className="font-bold text-ink">{count(results.length, 'resultOne', 'resultMany')}</span> {t('forQuery', { q })}
+                  <span className="font-bold text-white">{count(results.length, 'resultOne', 'resultMany')}</span> {t('forQuery', { q })}
                 </>
               ) : (
                 t('startCount', { count: count(products.length, 'productOne', 'productMany') })
               )}
             </p>
             {results.length > 1 && (
-              <label className="relative inline-flex items-center gap-2 text-[13.5px] text-muted">
+              <label className="relative inline-flex items-center gap-2 text-[13.5px] text-white/75">
                 <span className="hidden sm:inline">{t('sortLabel')}:</span>
                 <select
+                  aria-label={t('sortLabel')}
                   value={sort}
                   onChange={(e) => setSort(e.target.value as Sort)}
                   className="h-10 cursor-pointer appearance-none border border-line bg-white pl-4 pr-10 text-[13.5px] font-semibold text-ink outline-none transition-colors hover:border-ink/30 focus:border-ink/40"
@@ -322,17 +336,17 @@ export default function SearchPage() {
           {/* Matching categories */}
           {groups.length > 0 && (
             <div className="no-scrollbar -mx-4 mt-6 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-              <span className="mr-1 hidden shrink-0 text-[11px] font-bold uppercase tracking-[0.18em] text-muted sm:inline">{t('inCategories')}</span>
+              <span className="mr-1 hidden shrink-0 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 sm:inline">{t('inCategories')}</span>
               <Chip active={!activeCat} onClick={() => setCatFilter(null)}>
-                {t('all')} <span className="tabular-nums opacity-60">{results.length}</span>
+                {t('all')} <span className="tabular-nums">{results.length}</span>
               </Chip>
               {groups.map(({ cat, n }) => (
                 <Chip key={cat.id} active={activeCat?.id === cat.id} onClick={() => setCatFilter(activeCat?.id === cat.id ? null : cat.id)} image={cat.image}>
-                  {l(cat.name)} <span className="tabular-nums opacity-60">{n}</span>
+                  {l(cat.name)} <span className="tabular-nums">{n}</span>
                 </Chip>
               ))}
               {activeCat && (
-                <Link to={`/proizvodi/${activeCat.slug}`} className="ml-1 inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-brand-600 hover:text-brand-700">
+                <Link to={`/proizvodi/${activeCat.slug}`} className="ml-1 inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-white hover:text-brand-400">
                   {t('wholeCategory')} <ArrowUpRight className="h-4 w-4" />
                 </Link>
               )}
@@ -403,7 +417,7 @@ export default function SearchPage() {
           </section>
         )}
 
-        {noResults && bestsellers.length > 0 && (
+        {(noResults || !hasQuery) && bestsellers.length > 0 && (
           <section className="mt-16 sm:mt-20">
             <h2 className="display mb-8 text-[30px] leading-[1.05] text-ink sm:text-[40px]">
               <Accent text={t('bestsellers')} />
@@ -412,15 +426,9 @@ export default function SearchPage() {
           </section>
         )}
 
-        {hasQuery && (
-          <CtaBand
-            className="mt-16 sm:mt-24"
-            image="/images/hero/coats.webp"
-            eyebrow={t('customEyebrow')}
-            title={t('customTitle')}
-            text={t('customText')}
-            actions={
-              <>
+      </div>
+      <PopBand eyebrow={t('customEyebrow')} title={t('customTitle')} text={t('customText')} model="/images/cut/model-crew.webp">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 {dmUrl(settings) && (
                   <a href={dmUrl(settings)} target="_blank" rel="noreferrer" className={buttonClass({ variant: 'light', size: 'lg', shape: 'rounded', className: 'rounded-none! h-14 uppercase tracking-[0.06em]' })}>
                     <InstagramIcon className="h-[18px] w-[18px]" /> {ts('dmCta')}
@@ -429,11 +437,8 @@ export default function SearchPage() {
                 <ButtonLink to="/kontakt" variant="outlineLight" size="lg" shape="rounded" className="h-14 rounded-none! uppercase tracking-[0.06em]" iconRight={<ArrowRight className="h-4 w-4" />}>
                   {t('customCta')}
                 </ButtonLink>
-              </>
-            }
-          />
-        )}
-      </div>
+        </div>
+      </PopBand>
     </>
   );
 }
@@ -448,7 +453,7 @@ function Chip({ active, onClick, image, children }: { active: boolean; onClick: 
       className={cn(
         'inline-flex h-10 shrink-0 items-center gap-2 border text-[13.5px] font-semibold transition-colors',
         image ? 'pl-1 pr-4' : 'px-4',
-        active ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink hover:border-ink/30',
+        active ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink hover:border-ink/30',
       )}
     >
       {image && (

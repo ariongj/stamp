@@ -185,6 +185,17 @@
     radial-gradient(closest-side, var(--color-ink) 26%, rgb(from var(--color-ink) r g b / 0.86) 38%, rgb(from var(--color-ink) r g b / 0.4) 54%, transparent 74%),
     repeating-conic-gradient(from 3deg, var(--color-brand-500) 0deg 5deg, transparent 5deg 15deg);
 }
+/* Page titles: as big as fits. --word = letters of the longest word (a letter is about .48em wide). */
+.stage-title { font-size: min(21vw, 118px, (100vw - 2.5rem) / (var(--word) * 0.48)); }
+/* sections far down a long page: laid out only when someone scrolls near them */
+.later { content-visibility: auto; contain-intrinsic-size: auto var(--later, 700px); }
+.stage-title[data-short] { font-size: min(36vw, 200px); }
+.stage-title[data-long] { font-size: min(14.5vw, 84px, (100vw - 2.5rem) / (var(--word) * 0.48)); }
+@media (min-width: 1024px) {
+  .stage-title { font-size: min(10.4vw, 21svh, 176px, 50vw / (var(--word) * 0.48)); }
+  .stage-title[data-short] { font-size: min(18vw, 32svh, 280px); }
+  .stage-title[data-long] { font-size: min(7vw, 14svh, 118px, 50vw / (var(--word) * 0.48)); }
+}
 .blast-ring {
   position: absolute; left: 50%; top: 50%; width: 30vmax; height: 30vmax; margin: -15vmax 0 0 -15vmax;
   border-radius: 9999px; border: 0.9vmax solid var(--color-brand-500); opacity: 0;

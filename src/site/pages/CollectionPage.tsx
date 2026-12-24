@@ -2,13 +2,14 @@
 // staff can preview an unpublished one with ?preview=1 while logged into the CMS.
 import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { ArrowDown, ArrowRight, ArrowUpDown, ChevronDown, Compass, Eye, LayoutGrid, Percent, Tag, Wrench } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, ChevronDown, Eye, LayoutGrid, Percent, Tag, Wrench } from 'lucide-react';
 import { ProductCard } from '@/site/components/ProductCard';
-import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { PageStage } from '@/site/motion/Stage';
+import { LEADS, castOf, useCast } from '@/site/motion/cast';
 import { HelpBand } from '@/site/components/shop/HelpBand';
 import { CT, accentTitle, countLabel } from '@/site/components/collections/dict';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { ButtonLink, buttonClass } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 import { Accent, EmptyState, Img, Reveal } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -63,7 +64,8 @@ function CollectionView({ collection, products, preview }: { collection: Collect
     () => discounts.find((d) => d.kind === 'products' && d.method === 'auto' && d.audience.type === 'all' && d.appliesTo.scope === 'collections' && d.appliesTo.ids.includes(collection.id) && discountState(d) === 'active'),
     [discounts, collection.id],
   );
-  const pill = 'inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink-soft ring-1 ring-inset ring-line';
+  const pill = 'inline-flex items-center gap-2 bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/30';
+  const cast = useMemo(() => castOf(products), [products]);
 
   return (
     <>
@@ -81,77 +83,35 @@ function CollectionView({ collection, products, preview }: { collection: Collect
       )}
 
       {/* ------------------------------ header ------------------------------ */}
-      <section className="relative overflow-hidden border-b border-line bg-paper">
-        <div className="bg-stripes pointer-events-none absolute inset-0 opacity-70" />
-        <div className="container-x relative pb-12 pt-7 sm:pb-16 sm:pt-9">
-          <Breadcrumbs items={[{ label: ts('nav_products'), to: '/proizvodi' }, { label: title }]} />
-          <div className="mt-8 grid gap-10 sm:mt-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14">
-            <div className="animate-fade-up">
-              <div className="eyebrow">{t('eyebrow')}</div>
-              <h1 className="display mt-3 text-[46px] leading-[1] text-ink sm:text-[68px]">
-                <Accent text={accentTitle(title)} />
-              </h1>
-              {l(collection.description) && <p className="mt-5 max-w-xl font-display text-[20px] italic leading-[1.45] text-ink-soft sm:text-[23px]">{l(collection.description)}</p>}
-              <div className="mt-7 flex flex-wrap gap-2">
-                <span className={pill}>
-                  <LayoutGrid className="h-3.5 w-3.5 text-brand-600" /> {countLabel(t, lang, products.length)}
-                </span>
-                {cheapest && (
-                  <span className={pill}>
-                    <Tag className="h-3.5 w-3.5 text-brand-600" />
-                    {t('fromPrice', { price: money(basePrice(cheapest), lang, { decimals: basePrice(cheapest) % 1 !== 0 }) })}
-                    {cheapest.unit === 'm2' || cheapest.unit === 'm' ? ` ${perUnit(cheapest.unit, lang)}` : ''}
-                  </span>
-                )}
-                {installs && (
-                  <span className={cn(pill, 'max-sm:hidden')}>
-                    <Wrench className="h-3.5 w-3.5 text-brand-600" /> {t('install')}
-                  </span>
-                )}
-                {auto && (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-white shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
-                    <Percent className="h-3.5 w-3.5" /> {auto.valueType === 'percent' ? t('autoPct', { pct: auto.value }) : t('autoFixed', { amount: money(auto.value, lang) })}
-                  </span>
-                )}
-                {!auto && maxPct > 0 && (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-white shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
-                    <Percent className="h-3.5 w-3.5" /> {t('upTo', { pct: maxPct })}
-                  </span>
-                )}
-              </div>
-              {products.length > 0 && (
-                <a href="#proizvodi" onClick={(e) => { e.preventDefault(); document.getElementById('proizvodi')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className={buttonClass({ variant: 'dark', size: 'lg', className: 'mt-8 max-sm:w-full' })}>
-                  {t('browse')} <ArrowDown className="h-4 w-4" />
-                </a>
-              )}
-            </div>
-
-            <div className="relative animate-fade-up [animation-delay:120ms]">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-sand shadow-[0_40px_80px_-40px_rgb(28_26_23/0.55)]">
-                {collection.image ? (
-                  <Img src={collection.image} eager alt={title} className="absolute inset-0 h-full w-full object-cover" style={{ animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
-                ) : (
-                  products[0]?.images[0] && <Img src={products[0].images[0]} eager alt={title} className="absolute inset-0 h-full w-full object-cover" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
-              </div>
-              {products.length > 0 && (
-                <div className="absolute -bottom-6 left-4 flex items-center gap-3  bg-white/95 py-2.5 pl-2.5 pr-4 shadow-[0_18px_40px_-18px_rgb(28_26_23/0.45)] ring-1 ring-line backdrop-blur sm:left-6">
-                  <div className="flex -space-x-3">
-                    {products.slice(0, 3).map((p) => (
-                      <Img key={p.id} src={p.images[0]} small alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-white" />
-                    ))}
-                  </div>
-                  <div className="leading-tight">
-                    <div className="text-[15px] font-bold tabular-nums text-ink">{products.length}</div>
-                    <div className="text-[12px] text-muted">{t('inCollection')}</div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+      <PageStage
+        crumbs={[{ label: ts('nav_products'), to: '/proizvodi' }, { label: title }]}
+        eyebrow={t('eyebrow')}
+        title={accentTitle(title)}
+        count={countLabel(t, lang, products.length)}
+        text={l(collection.description)}
+        cast={cast}
+        image={collection.image || products[0]?.images[0]}
+      >
+        <div className="mt-6 flex flex-wrap gap-2">
+          {cheapest && (
+            <span className={pill}>
+              <Tag className="h-3.5 w-3.5 text-brand-500" />
+              {t('fromPrice', { price: money(basePrice(cheapest), lang, { decimals: basePrice(cheapest) % 1 !== 0 }) })}
+              {cheapest.unit === 'm2' || cheapest.unit === 'm' ? ` ${perUnit(cheapest.unit, lang)}` : ''}
+            </span>
+          )}
+          {installs && (
+            <span className={cn(pill, 'max-sm:hidden')}>
+              <Wrench className="h-3.5 w-3.5 text-brand-500" /> {t('install')}
+            </span>
+          )}
+          {(auto || maxPct > 0) && (
+            <span className="inline-flex items-center gap-2 bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-white">
+              <Percent className="h-3.5 w-3.5" /> {auto ? (auto.valueType === 'percent' ? t('autoPct', { pct: auto.value }) : t('autoFixed', { amount: money(auto.value, lang) })) : t('upTo', { pct: maxPct })}
+            </span>
+          )}
         </div>
-      </section>
+      </PageStage>
 
       {/* ------------------------------ products ------------------------------ */}
       <section id="proizvodi" className="container-x scroll-mt-24 pt-10 sm:pt-14">
@@ -289,30 +249,19 @@ function NotFoundCollection({ current }: { current?: string }) {
   const t = useDict(CT);
   const ts = useDict(site);
   const list = usePublishedCollections(current);
+  const cast = useCast(LEADS.lost);
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-line">
-        <div aria-hidden className="bg-stripes absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(70%_55%_at_50%_0%,var(--color-sand)_0%,transparent_75%)]" />
-        <div className="container-x flex flex-col items-center pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
-          <span className="grid h-14 w-14 animate-fade-up place-items-center rounded-full bg-white text-brand-600 shadow-sm ring-1 ring-line">
-            <Compass className="h-6 w-6" />
-          </span>
-          <div className="eyebrow mt-6 animate-fade-up">{t('eyebrow')}</div>
-          <h1 className="display mt-3 max-w-3xl animate-fade-up text-[40px] leading-[1.04] text-ink [animation-delay:60ms] sm:text-[60px]">
-            <Accent text={t('notFoundTitle')} />
-          </h1>
-          <p className="mt-5 max-w-xl animate-fade-up text-[16px] leading-relaxed text-muted [animation-delay:120ms] sm:text-[17px]">{t('notFoundText')}</p>
-          <div className="mt-8 flex w-full animate-fade-up flex-col justify-center gap-3 [animation-delay:180ms] sm:w-auto sm:flex-row">
-            <ButtonLink to="/proizvodi" variant="dark" size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>
-              {ts('allProducts')}
-            </ButtonLink>
-            <ButtonLink to="/proizvodi" variant="outline" size="lg" icon={<Percent className="h-4 w-4" />}>
-              {ts('sale')}
-            </ButtonLink>
-          </div>
+      <PageStage crumbs={[{ label: ts('nav_products'), to: '/proizvodi' }]} eyebrow={t('eyebrow')} title={t('notFoundTitle')} text={t('notFoundText')} cast={cast}>
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          <ButtonLink to="/proizvodi" variant="light" size="lg" shape="rounded" className="h-14 rounded-none!" iconRight={<ArrowRight className="h-4 w-4" />}>
+            {ts('allProducts')}
+          </ButtonLink>
+          <ButtonLink to="/proizvodi?akcija=1" variant="outlineLight" size="lg" shape="rounded" className="h-14 rounded-none!" icon={<Percent className="h-4 w-4" />}>
+            {ts('sale')}
+          </ButtonLink>
         </div>
-      </section>
+      </PageStage>
       {list.length > 0 && (
         <section className="container-x mt-14 sm:mt-20">
           <div className="mb-7">

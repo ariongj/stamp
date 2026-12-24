@@ -1,21 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowRight, CalendarDays, Clock, FileQuestion } from 'lucide-react';
-import type { HomeSection } from '@/lib/types';
+import { ArrowRight, CalendarDays, Clock } from 'lucide-react';
 import { Reveal, plain } from '@/components/ui/misc';
 import { AdImage } from '@/site/components/AdImage';
 import { ButtonLink } from '@/components/ui/Button';
 import { Markdown } from '@/components/ui/Markdown';
-import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
+import { SectionHeading } from '@/site/components/SectionHeading';
 import { AuthorAvatar, PostCard, PostMeta } from '@/site/components/content/PostCard';
 import { ShareButtons } from '@/site/components/content/ShareButtons';
-import { MeasureCta } from '@/site/components/content/MeasureCta';
+import { AskBand } from '@/site/components/content/AskBand';
+import { PageStage } from '@/site/motion/Stage';
 import { NotFoundBlock } from '@/site/components/content/NotFoundBlock';
 import { C } from '@/site/components/content/dict';
 import { headingsOf, postHref, tagKey, usePublishedPosts } from '@/site/components/content/posts';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
-import { useDb } from '@/store/db';
 import { siteDate } from '@/site/components/dates';
 import { cn } from '@/lib/utils';
 
@@ -70,8 +69,6 @@ const ARTICLE = cn(
   '[&>p:first-child::first-letter]:float-left [&>p:first-child::first-letter]:mr-3 [&>p:first-child::first-letter]:mt-[6px] [&>p:first-child::first-letter]:font-display [&>p:first-child::first-letter]:text-[74px] [&>p:first-child::first-letter]:leading-[0.8] [&>p:first-child::first-letter]:text-brand-600',
   '[&_blockquote]:my-10 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-[3px] [&_blockquote]:bg-sand/70 [&_blockquote]:py-6 [&_blockquote]:pl-6 [&_blockquote]:pr-6 [&_blockquote]:text-[21px] [&_blockquote]:leading-snug sm:[&_blockquote]:pl-8 sm:[&_blockquote]:text-[23px]',
 );
-
-type CtaData = Extract<HomeSection, { type: 'cta' }>;
 
 /** Thin brand-red bar at the very top showing how far through the article the reader is. */
 function ReadingProgress({ target }: { target: RefObject<HTMLElement | null> }) {
@@ -153,7 +150,6 @@ export default function PostPage() {
   const l = useL();
   const lang = useLang();
   const posts = usePublishedPosts();
-  const ctaImage = useDb((s) => s.home.find((h): h is CtaData => h.type === 'cta')?.data.image);
   const post = posts.find((p) => p.slug === slug);
   const articleRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -177,16 +173,15 @@ export default function PostPage() {
   if (!post) {
     return (
       <NotFoundBlock
-        icon={<FileQuestion className="h-7 w-7" />}
         eyebrow={t('nf_eyebrow')}
         title={t('nf_title')}
         text={t('nf_text')}
         actions={
           <>
-            <ButtonLink to="/savjeti" variant="dark" iconRight={<ArrowRight className="h-4 w-4" />}>
+            <ButtonLink to="/savjeti" variant="light" size="lg" shape="rounded" className="h-14 rounded-none!" iconRight={<ArrowRight className="h-4 w-4" />}>
               {t('allPosts')}
             </ButtonLink>
-            <ButtonLink to="/" variant="outline">
+            <ButtonLink to="/" variant="outlineLight" size="lg" shape="rounded" className="h-14 rounded-none!">
               {c('home')}
             </ButtonLink>
           </>
@@ -219,42 +214,34 @@ export default function PostPage() {
       <ReadingProgress target={articleRef} />
       <article ref={articleRef}>
         {/* Cover hero */}
-        <header className="pt-10 sm:pt-14">
-          <div className="container-x">
-            <div className="mx-auto max-w-[880px] text-center">
-              <div className="flex justify-center">
-                <Breadcrumbs items={[{ label: t('blog'), to: '/savjeti' }, { label: l(post.tag) }]} />
-              </div>
-              <h1 className="display mt-8 animate-fade-up text-[38px] leading-[1.05] text-ink sm:text-[56px] lg:text-[64px]">{title}</h1>
-              <p className="mx-auto mt-5 max-w-2xl animate-fade-up text-[17px] leading-relaxed text-muted [animation-delay:80ms] sm:text-[19px]">{l(post.excerpt)}</p>
-              <div className="mt-8 flex animate-fade-up flex-wrap items-center justify-center gap-x-4 gap-y-3 text-[13.5px] font-semibold text-muted [animation-delay:160ms]">
-                <Link to={`/savjeti?tag=${tagKey(post)}`} className="bg-ink px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-brand-600">
-                  {l(post.tag)}
-                </Link>
-                <span className="h-1 w-1 rounded-full bg-muted/40" />
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4" />
-                  <time dateTime={post.publishedAt}>{siteDate(post.publishedAt, lang)}</time>
-                </span>
-                <span className="h-1 w-1 rounded-full bg-muted/40" />
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4" />
-                  {c('minRead', { n: post.readMinutes })}
-                </span>
-                <span className="h-1 w-1 rounded-full bg-muted/40" />
-                <span className="inline-flex items-center gap-2 text-ink">
-                  <AuthorAvatar name={post.author} className="h-8 w-8" />
-                  {post.author}
-                </span>
-                <ShareButtons title={title} variant="pill" className="lg:hidden" />
-              </div>
-            </div>
-            <div className="relative mt-10 aspect-[4/3] animate-fade-in overflow-hidden bg-sand sm:mt-12 sm:aspect-[2/1] lg:aspect-[21/9]">
-              <AdImage src={post.cover} eager alt={title} className="absolute inset-0" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/20 via-transparent to-transparent" />
-            </div>
+        <PageStage
+          tall
+          crumbs={[{ label: t('blog'), to: '/savjeti' }, { label: l(post.tag) }]}
+          eyebrow={
+            <Link to={`/savjeti?tag=${tagKey(post)}`} className="hover:text-brand-400">
+              {l(post.tag)}
+            </Link>
+          }
+          title={title}
+          text={l(post.excerpt)}
+          image={post.cover}
+        >
+          <div className="mt-6 flex animate-fade-up flex-wrap items-center gap-x-4 gap-y-3 text-[13.5px] font-semibold text-white/80 [animation-delay:.35s]">
+            <span className="inline-flex items-center gap-2 text-white">
+              <AuthorAvatar name={post.author} className="h-8 w-8" />
+              {post.author}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="h-4 w-4" />
+              <time dateTime={post.publishedAt}>{siteDate(post.publishedAt, lang)}</time>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-4 w-4" />
+              {c('minRead', { n: post.readMinutes })}
+            </span>
+            <ShareButtons title={title} variant="pill" className="text-ink lg:hidden" />
           </div>
-        </header>
+        </PageStage>
 
         {/* Body */}
         <div className="container-x pb-20 pt-12 sm:pb-24 sm:pt-16">
@@ -300,14 +287,6 @@ export default function PostPage() {
         </div>
       </article>
 
-      <section className="pb-20 sm:pb-24">
-        <div className="container-x">
-          <Reveal>
-            <MeasureCta image={ctaImage || post.cover} />
-          </Reveal>
-        </div>
-      </section>
-
       {related.length > 0 && (
         <section className="bg-sand/60 py-20 sm:py-24">
           <div className="container-x">
@@ -332,6 +311,7 @@ export default function PostPage() {
           </div>
         </section>
       )}
+      <AskBand />
     </>
   );
 }

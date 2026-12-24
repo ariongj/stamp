@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { ArrowRight, PackageSearch } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { NotFoundBlock } from '@/site/components/content/NotFoundBlock';
+import { CategoryTiles } from '@/site/components/utility/CategoryTiles';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { useDict, useL } from '@/i18n';
 import { useUi } from '@/store/ui';
@@ -15,9 +17,11 @@ import { Gallery } from '@/site/components/product/Gallery';
 import { BuyBox, useProductMessage } from '@/site/components/product/BuyBox';
 import { DetailTabs } from '@/site/components/product/DetailTabs';
 import { StickyBar } from '@/site/components/product/StickyBar';
+import { ProductPoster } from '@/site/components/product/Poster';
 import { ProductRail } from '@/site/components/product/ProductRail';
 import { SizeGuide } from '@/site/components/product/SizeGuide';
 import { JerseyPreview } from '@/site/components/product/Personaliser';
+import { HelpBand } from '@/site/components/shop/HelpBand';
 import { flyToCart } from '@/site/motion/fly';
 import { lineImage } from '@/lib/images';
 import { asset } from '@/lib/paths';
@@ -39,23 +43,22 @@ export default function ProductPage() {
 function NotFoundProduct() {
   const t = useDict(PD);
   return (
-    <div className="container-x py-20 sm:py-28">
-      <div className="mx-auto flex max-w-xl flex-col items-center text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-md bg-ink text-paper">
-          <PackageSearch className="h-7 w-7" strokeWidth={1.6} />
-        </span>
-        <h1 className="display mt-6 text-[48px] text-ink sm:text-[64px]">{t('notFoundTitle')}</h1>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">{t('notFoundText')}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
-          <ButtonLink to="/proizvodi" variant="dark" shape="rounded" iconRight={<ArrowRight className="h-4 w-4" />}>
+    <NotFoundBlock
+      title={t('notFoundTitle')}
+      text={t('notFoundText')}
+      actions={
+        <>
+          <ButtonLink to="/proizvodi" variant="light" size="lg" shape="rounded" className="h-14 rounded-none!" iconRight={<ArrowRight className="h-4 w-4" />}>
             {t('browse')}
           </ButtonLink>
-          <ButtonLink to="/" variant="outline" shape="rounded">
+          <ButtonLink to="/" variant="outlineLight" size="lg" shape="rounded" className="h-14 rounded-none!">
             {t('backHome')}
           </ButtonLink>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <CategoryTiles />
+    </NotFoundBlock>
   );
 }
 
@@ -92,6 +95,14 @@ function ProductView({ product }: { product: Product }) {
     () => all.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || Number(b.featured) - Number(a.featured) || b.sold - a.sold).slice(0, 8),
     [all, product.categoryId, product.id],
   );
+  // the rest of the outfit: other categories, one after the other, same line and same shopper first
+  const match = useMemo(() => {
+    const fits = (p: Product) => Number(p.vendor === product.vendor) * 2 + (p.tags ?? []).filter((x) => product.tags?.includes(x)).length;
+    const pool = all.filter((p) => p.categoryId !== product.categoryId && p.stock > 0).sort((a, b) => fits(b) - fits(a) || b.sold - a.sold);
+    const nth = new Map<string, number>();
+    const rank = new Map(pool.map((p) => [p.id, nth.set(p.categoryId, (nth.get(p.categoryId) ?? 0) + 1).get(p.categoryId)!]));
+    return pool.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!).slice(0, 8);
+  }, [all, product]);
   const recent = useMemo(
     () => recentAtMount.filter((id) => id !== product.id).map((id) => all.find((p) => p.id === id)).filter((p): p is Product => !!p).slice(0, 8),
     [recentAtMount, all, product.id],
@@ -122,7 +133,8 @@ function ProductView({ product }: { product: Product }) {
   const preview = cfg.print.on ? <JerseyPreview product={product} name={cfg.print.name} number={cfg.print.number} className="h-full w-full" label={t('printPreview')} /> : undefined;
 
   return (
-    <div className="pb-8">
+    <>
+    <div>
       <div className="container-x pt-5 sm:pt-7">
         <Breadcrumbs items={[...(category ? [{ label: l(category.name), to: `/proizvodi/${category.slug}` }] : []), { label: l(product.name) }]} />
 
@@ -141,8 +153,13 @@ function ProductView({ product }: { product: Product }) {
         </div>
       </div>
 
+      <div className="later [--later:1100px]">
+        <ProductPoster product={product} related={related} />
+      </div>
+
+      <ProductRail className="mt-20 sm:mt-28" eyebrow={t('matchEyebrow')} title={t('matchTitle')} products={match} />
       <ProductRail
-        className="mt-20 sm:mt-28"
+        className="mt-16 sm:mt-24"
         eyebrow={t('relatedEyebrow')}
         title={t('relatedTitle')}
         products={related}
@@ -154,7 +171,7 @@ function ProductView({ product }: { product: Product }) {
           )
         }
       />
-      <ProductRail className="mt-16 sm:mt-24" eyebrow={t('recentEyebrow')} title={t('recentTitle')} products={recent} />
+      <ProductRail className="mt-16 sm:mt-24" eyebrow={t('recentEyebrow')} title={t('recentTitle')} products={recent.length > 2 ? recent : []} />
 
       <StickyBar
         cfg={cfg}
@@ -168,6 +185,8 @@ function ProductView({ product }: { product: Product }) {
       />
       <SizeGuide open={guideOpen} onClose={() => setGuideOpen(false)} cfg={cfg} />
     </div>
+    <HelpBand model={category?.id === 'cat-duksa' ? 'puffer' : 'crew'} />
+    </>
   );
 }
 
@@ -180,7 +199,10 @@ function useStickyTop(ref: RefObject<HTMLDivElement | null>, header = 96) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const wide = window.matchMedia('(min-width: 1024px)');
     const measure = () => {
+      // phones have no sticky columns: measuring there would only force a layout of the whole page
+      if (!wide.matches) return;
       const free = window.innerHeight - header - 24;
       setTop(el.offsetHeight > free ? Math.round(window.innerHeight - el.offsetHeight - 24) : header);
     };

@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { ArrowRight, Heart, Trash2 } from 'lucide-react';
 import { Accent } from '@/components/ui/misc';
-import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { PageStage } from '@/site/motion/Stage';
+import { castOf } from '@/site/motion/cast';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { ProductGrid } from '@/site/components/utility/ProductGrid';
 import { diverseBestsellers, pluralOne } from '@/site/components/utility/shared';
@@ -103,57 +104,47 @@ export default function Wishlist() {
     );
 
   const empty = items.length === 0;
+  // the saved pieces themselves fly around; with none saved, the whole shop does
+  const cast = useMemo(() => castOf(items.length ? items : products, items.length ? undefined : ['104']), [items, products]);
 
   return (
     <>
-      <section className="border-b border-line">
-        <div className="container-x pb-8 pt-6 sm:pb-12 sm:pt-8">
-          <Breadcrumbs items={[{ label: t('pageTitle') }]} />
-          <div className="mt-8 flex flex-col gap-6 sm:mt-10 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-brand-600">
-                <Heart className="h-3.5 w-3.5 fill-current" /> {t('eyebrow')}
-              </div>
-              <h1 className="display flex flex-wrap items-end gap-x-4 gap-y-2 text-[64px] text-ink sm:text-[104px]">
-                {t('title')}
-                {!empty && <span className="mb-[0.22em] rounded-sm bg-ink px-2.5 py-1 font-sans text-[13px] font-bold normal-case tracking-normal text-paper sm:text-[14px]">{t(pluralOne(items.length, lang) ? 'productOne' : 'productMany', { n: items.length })}</span>}
-              </h1>
-              <p className="mt-4 text-[15.5px] leading-relaxed text-muted">{t('subtitle')}</p>
-            </div>
-            {!empty && (
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <button type="button" onClick={clearAll} className="inline-flex h-11 items-center gap-2 rounded-md px-3 text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink max-md:-ml-3">
-                  <Trash2 className="h-4 w-4" /> {t('clearAll')}
-                </button>
-                <Link to="/proizvodi" className="inline-flex h-11 items-center gap-2 rounded-md border border-ink/80 px-4 text-[13px] font-bold uppercase tracking-[0.06em] text-ink transition-colors hover:bg-ink hover:text-paper">
-                  {t('continue')} <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <div className="container-x pb-8 pt-10 sm:pt-14">
-        {empty ? (
-          <div className="mx-auto flex max-w-xl animate-fade-up flex-col items-center py-6 text-center sm:py-10">
-            <span className="grid h-16 w-16 place-items-center rounded-md bg-ink text-paper">
-              <Heart className="h-7 w-7" strokeWidth={1.6} />
-            </span>
-            <h2 className="display mt-6 text-[44px] text-ink sm:text-[60px]">
-              <Accent text={t('emptyTitle')} />
-            </h2>
-            <p className="mt-3 text-[15.5px] leading-relaxed text-muted">{t('emptyText')}</p>
-            <Link to="/drop" className="mt-8 inline-flex h-13 items-center gap-2 rounded-md bg-ink px-7 text-[14px] font-bold uppercase tracking-[0.06em] text-paper hover:bg-ink-soft">
+      <PageStage
+        crumbs={[{ label: t('pageTitle') }]}
+        eyebrow={
+          <>
+            <Heart className="h-3.5 w-3.5 fill-brand-500 text-brand-500" /> {t('eyebrow')}
+          </>
+        }
+        title={empty ? t('emptyTitle') : t('title')}
+        count={empty ? undefined : t(pluralOne(items.length, lang) ? 'productOne' : 'productMany', { n: items.length })}
+        text={empty ? t('emptyText') : t('subtitle')}
+        cast={cast}
+        image={items[0]?.images[0]}
+      >
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {empty ? (
+            <Link to="/drop" className="inline-flex h-14 items-center gap-2 bg-paper px-7 text-[14px] font-bold uppercase tracking-[0.06em] text-ink hover:bg-white">
               {t('emptyCta')} <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-        ) : (
-          <ProductGrid products={items} layout />
-        )}
+          ) : (
+            <>
+              <Link to="/proizvodi" className="inline-flex h-12 items-center gap-2 bg-paper px-5 text-[13px] font-bold uppercase tracking-[0.06em] text-ink hover:bg-white">
+                {t('continue')} <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button type="button" onClick={clearAll} className="inline-flex h-12 items-center gap-2 border border-white/40 bg-ink px-4 text-[13.5px] font-semibold text-white transition-colors hover:border-white">
+                <Trash2 className="h-4 w-4" /> {t('clearAll')}
+              </button>
+            </>
+          )}
+        </div>
+      </PageStage>
+
+      <div className="container-x pb-8 pt-10 sm:pt-14">
+        {!empty && <ProductGrid products={items} layout />}
 
         {empty && suggestions.length > 0 && (
-          <section className="mt-16 border-t border-line pt-12 sm:mt-20 sm:pt-16">
+          <section>
             <h2 className="display mb-8 text-[40px] text-ink sm:text-[56px]">
               <Accent text={t('inspiration')} />
             </h2>

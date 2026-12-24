@@ -1,16 +1,19 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import { ArrowLeft, ArrowRight, Lock, ShoppingBag, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Lock, Trash2 } from 'lucide-react';
 import { Accent } from '@/components/ui/misc';
 import { defineDict, useDict, useLang } from '@/i18n';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useCart, useSettings } from '@/store/hooks';
 import { money } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
 import { CartLine, FreeShippingBar, freeShipping, useCartDmMessage } from '@/site/layout/CartDrawer';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { PageStage } from '@/site/motion/Stage';
+import { LEADS, useCast } from '@/site/motion/cast';
 import { ProductCard } from '@/site/components/ProductCard';
 import { CheckoutSteps, CouponBox, TotalsRows, TrustNotes, useItemsLabel, useTotalsView } from '@/site/components/checkout/parts';
 import { DmButtons } from '@/site/components/dm';
@@ -116,6 +119,7 @@ export default function CartPage() {
   const products = useActiveProducts();
   const message = useCartDmMessage(totals);
   usePageTitle(t('pageTitle'));
+  const cast = useCast(LEADS.cart);
 
   const empty = totals.lines.length === 0;
   const fs = freeShipping(totals, settings.freeShippingThreshold);
@@ -133,29 +137,27 @@ export default function CartPage() {
 
   return (
     <div className="pb-8">
-      <div className="container-x pt-6 sm:pt-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Breadcrumbs items={[{ label: t('pageTitle') }]} />
-          {!empty && <CheckoutSteps current={0} />}
-        </div>
-
-        {empty ? (
-          <div className="flex flex-col items-center px-4 py-16 text-center sm:py-24">
-            <span className="grid h-16 w-16 place-items-center rounded-md bg-ink text-paper">
-              <ShoppingBag className="h-7 w-7" strokeWidth={1.6} />
-            </span>
-            <h1 className="display mt-6 text-[56px] text-ink sm:text-[96px]">{t('emptyTitle')}</h1>
-            <p className="mt-3 max-w-lg text-[15.5px] leading-relaxed text-muted">{t('emptyText')}</p>
-            <div className="mt-8 flex flex-wrap justify-center gap-2">
-              <Link to="/drop" className="inline-flex h-13 items-center gap-2 rounded-md bg-ink px-7 text-[14px] font-bold uppercase tracking-[0.06em] text-paper hover:bg-ink-soft">
-                {t('emptyCta')} <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/proizvodi" className="inline-flex h-13 items-center rounded-md border border-ink/80 px-6 text-[14px] font-bold uppercase tracking-[0.06em] text-ink hover:bg-ink hover:text-paper">
-                {t('browse')}
-              </Link>
-            </div>
+      {empty && (
+        <PageStage tall crumbs={[{ label: t('pageTitle') }]} title={t('emptyTitle')} text={t('emptyText')} cast={cast}>
+          <div className="mt-7 flex flex-wrap gap-2">
+            <Link to="/drop" className="inline-flex h-14 items-center gap-2 bg-paper px-7 text-[14px] font-bold uppercase tracking-[0.06em] text-ink hover:bg-white">
+              {t('emptyCta')} <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/proizvodi" className="inline-flex h-14 items-center border border-white/50 bg-ink px-6 text-[14px] font-bold uppercase tracking-[0.06em] text-white hover:border-white">
+              {t('browse')}
+            </Link>
           </div>
-        ) : (
+        </PageStage>
+      )}
+      <div className={cn('container-x', !empty && 'pt-6 sm:pt-8')}>
+        {!empty && (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <Breadcrumbs items={[{ label: t('pageTitle') }]} />
+            <CheckoutSteps current={0} />
+          </div>
+        )}
+
+        {!empty && (
           <>
             <div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
               <div className="flex items-end gap-4">
@@ -170,7 +172,7 @@ export default function CartPage() {
               </Link>
             </div>
 
-            <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_420px] xl:gap-14">
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_420px] xl:gap-14">
               <section className="min-w-0">
                 <div className="border-t border-ink">
                   <FreeShippingBar remaining={fs.remaining} threshold={fs.threshold} reason={fs.reached ? 'threshold' : null} className="border-b border-line" />
@@ -224,7 +226,7 @@ export default function CartPage() {
 
       {recos.length > 0 && (
         <section className="container-x mt-20 sm:mt-28">
-          <div className="flex items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div>
               <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-muted">{empty ? t('recoEyebrowEmpty') : t('recoEyebrow')}</div>
               <h2 className="display text-[40px] text-ink sm:text-[60px]">

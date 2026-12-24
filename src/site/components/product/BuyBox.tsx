@@ -80,7 +80,7 @@ export function BuyBox({
         </button>
       </div>
 
-      <h1 className="display mt-3 text-[40px] text-ink sm:text-[52px] xl:text-[60px]">{l(p.name)}</h1>
+      <h1 className="display mt-3 text-[52px] leading-[0.92] text-ink sm:text-[68px] xl:text-[80px]">{l(p.name)}</h1>
 
       <PriceBlock cfg={cfg} />
       {l(p.short) && <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{l(p.short)}</p>}

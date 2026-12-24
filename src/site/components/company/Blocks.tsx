@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { Accent, Img, Reveal } from '@/components/ui/misc';
+import { Img, Reveal } from '@/components/ui/misc';
+import { PopBand } from '@/site/motion/Stage';
 import { buttonClass } from '@/components/ui/Button';
 import { InstagramIcon } from '@/components/brand/Social';
 import { defineDict, useDict } from '@/i18n';
@@ -42,27 +43,29 @@ export const C = defineDict({
 
 const btn = (variant: 'light' | 'outlineLight' | 'dark' | 'outline') => buttonClass({ variant, size: 'lg', shape: 'rounded', className: 'rounded-none! h-14 px-8 uppercase tracking-[0.06em]' });
 
-/** Streetwear · football · racing as three columns, each with a real photo and a link into the shop. */
+/** Streetwear · football · racing: three big panels, each with a piece that jumps at you, and a link into the shop. */
 export function Slogans({ className }: { className?: string }) {
   const c = useDict(C);
   const cols = [
-    { title: 'Streetwear.', text: c('streetwear'), to: '/proizvodi/duksa', image: '/images/p/505-1.webp' },
-    { title: c('t_football'), text: c('football'), to: '/proizvodi/dresa', image: '/images/p/412-1.webp' },
-    { title: 'Racing.', text: c('racing'), to: tagHref('racing'), image: '/images/p/201-1.webp' },
+    { title: 'Streetwear.', text: c('streetwear'), to: '/proizvodi/duksa', image: '/images/cut/505.webp', tone: 'bg-sand-2 text-ink' },
+    { title: c('t_football'), text: c('football'), to: '/proizvodi/dresa', image: '/images/cut/412.webp', tone: 'bg-brand-600 text-white' },
+    { title: 'Racing.', text: c('racing'), to: tagHref('racing'), image: '/images/cut/201.webp', tone: 'bg-ink text-white' },
   ];
   return (
-    <div className={cn('grid gap-8 md:grid-cols-3 md:gap-3', className)}>
+    <div className={cn('grid gap-2 sm:gap-3 md:grid-cols-3', className)}>
       {cols.map((col, i) => (
-        <Reveal key={col.title} delay={i * 90}>
-          <Link to={col.to} className="group block">
-            <div className="relative aspect-square overflow-hidden bg-sand">
-              <Img src={col.image} small alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+        <Reveal key={col.title} delay={i * 90} className="h-full">
+          <Link to={col.to} className={cn('group relative flex h-full min-h-[440px] flex-col overflow-hidden p-6 [container-type:inline-size] sm:p-7 lg:min-h-[620px]', col.tone)}>
+            <div className="relative min-h-[230px] flex-1">
+              <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:-rotate-3 group-hover:scale-[1.12]">
+                <Img src={col.image} small alt="" className="h-full w-full object-contain" style={{ filter: 'drop-shadow(0 22px 26px rgb(0 0 0 / .38))' }} />
+              </div>
             </div>
-            <div className="mt-4 flex items-start justify-between gap-3">
-              <h3 className={cn('display text-[40px] sm:text-[48px]', i === 2 ? 'text-brand-600' : 'text-ink')}>{col.title}</h3>
-              <ArrowUpRight className="mt-2 h-6 w-6 shrink-0 text-ink/30 transition-colors group-hover:text-ink" />
+            <div className="relative mt-5 flex items-end justify-between gap-3">
+              <h3 className="display text-[min(16.5cqw,84px)]">{col.title}</h3>
+              <ArrowUpRight className="mb-1 h-8 w-8 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
             </div>
-            <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{col.text}</p>
+            <p className="relative mt-3 max-w-sm text-[15px] font-medium leading-relaxed">{col.text}</p>
           </Link>
         </Reveal>
       ))}
@@ -70,41 +73,24 @@ export function Slogans({ className }: { className?: string }) {
   );
 }
 
-/** Ink closing band: Instagram DM first, New Drop second. */
-export function DmBand({ className, image = '/images/hero/coats.webp' }: { className?: string; image?: string }) {
+/** Closing band: Instagram DM first, New Drop second. */
+export function DmBand({ model = 'smoke' }: { /** public/images/cut/model-*.webp */ model?: string }) {
   const c = useDict(C);
   const t = useDict(site);
   const settings = useSettings();
   const dm = dmUrl(settings);
   return (
-    <section className={cn('container-x', className)}>
-      <Reveal>
-        <div className="relative isolate overflow-hidden bg-ink text-white">
-          {image && (
-            <>
-              <Img src={image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40!" />
-              <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/30" />
-            </>
-          )}
-          <div className="max-w-2xl p-8 sm:p-12 lg:p-16">
-            <div className="eyebrow text-brand-400!">{c('ctaEyebrow')}</div>
-            <h2 className="display mt-4 text-[44px] text-white sm:text-[68px]">
-              <Accent text={c('ctaTitle')} accentClassName="text-brand-500!" />
-            </h2>
-            <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-white/70">{c('ctaText')}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {dm && (
-                <a href={dm} target="_blank" rel="noreferrer" className={btn('light')}>
-                  <InstagramIcon className="h-[18px] w-[18px]" /> {t('dmCta')}
-                </a>
-              )}
-              <Link to="/drop" className={btn('outlineLight')}>
-                {t('nav_drop')} <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </Reveal>
-    </section>
+    <PopBand eyebrow={c('ctaEyebrow')} title={c('ctaTitle')} text={c('ctaText')} model={`/images/cut/model-${model}.webp`}>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {dm && (
+          <a href={dm} target="_blank" rel="noreferrer" className={btn('light')}>
+            <InstagramIcon className="h-[18px] w-[18px]" /> {t('dmCta')}
+          </a>
+        )}
+        <Link to="/drop" className={btn('outlineLight')}>
+          {t('nav_drop')} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+    </PopBand>
   );
 }

@@ -1,17 +1,18 @@
 // /drop — the current New Drop pieces, a big countdown to the next drop (the homepage `promo` section's `endsAt`,
 // so CMS → Online Store controls it) and a "Më njofto" sign-up that lands in CMS → Kontaktet.
 import { useMemo } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BellRing } from 'lucide-react';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { ProductCard } from '@/site/components/ProductCard';
-import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
-import { HelpBand } from '@/site/components/shop/HelpBand';
-import { Countdown } from '@/site/components/utility/Countdown';
+import { SectionHeading } from '@/site/components/SectionHeading';
+import { PageStage, PopBand } from '@/site/motion/Stage';
+import { LEADS, castOf } from '@/site/motion/cast';
+import { Countdown, dropDate } from '@/site/components/utility/Countdown';
 import { NotifyForm } from '@/site/components/utility/NotifyForm';
-import { isFreshDrop, nextFriday20, useDropPromo } from '@/site/components/utility/shop';
-import { ButtonLink } from '@/components/ui/Button';
-import { Accent, Img, Reveal } from '@/components/ui/misc';
-import { defineDict, useDict, useL } from '@/i18n';
+import { isFreshDrop, nextDropAt, nextFriday20, useDropPromo } from '@/site/components/utility/shop';
+import { ButtonLink, buttonClass } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/misc';
+import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useActiveProducts } from '@/store/hooks';
 
@@ -25,6 +26,8 @@ const T = defineDict({
     count: '{n} komada · najnovije prvo',
     allShop: 'Cela prodavnica',
     nextTitle: 'Sledeći drop',
+    pieces: '{n} komada',
+    notify: 'Obavesti me',
   },
   sq: {
     eyebrow: 'Sasi të kufizuara',
@@ -35,6 +38,8 @@ const T = defineDict({
     count: '{n} pjesë · më të rejat së pari',
     allShop: 'Gjithë dyqani',
     nextTitle: 'Drop-i i radhës',
+    pieces: '{n} pjesë',
+    notify: 'Më njofto',
   },
   en: {
     eyebrow: 'Limited numbers',
@@ -45,6 +50,8 @@ const T = defineDict({
     count: '{n} pieces · newest first',
     allShop: 'The whole shop',
     nextTitle: 'Next drop',
+    pieces: '{n} pieces',
+    notify: 'Notify me',
   },
 });
 
@@ -52,33 +59,32 @@ export default function Drop() {
   const t = useDict(T);
   const ts = useDict(site);
   const l = useL();
+  const lang = useLang();
   const promo = useDropPromo();
   const products = useActiveProducts();
   const drop = useMemo(() => products.filter(isFreshDrop).sort((a, b) => Number(a.stock <= 0) - Number(b.stock <= 0) || b.createdAt.localeCompare(a.createdAt)), [products]);
   // The CMS date when set; otherwise next Friday 20:00 (same slot the seed uses)
   const endsAt = promo?.endsAt || nextFriday20().toISOString();
   usePageTitle(ts('nav_drop'));
+  const cast = useMemo(() => castOf(drop, LEADS.drop), [drop]);
+  const at = nextDropAt(endsAt);
+  const dropDay = at ? dropDate(at, lang).replace(' · ', ' *') + '*' : t('nextTitle');
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-ink text-white">
-        <Img src="/images/hero/smoke.webp" eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_30%] opacity-30!" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/90 to-ink/40" />
-        <div className="container-x pb-14 pt-8 sm:pb-20 sm:pt-10">
-          <Breadcrumbs tone="light" items={[{ label: ts('nav_drop') }]} />
-          <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:gap-16">
-            <div className="min-w-0">
-              <div className="eyebrow text-brand-300!">{t('eyebrow')}</div>
-              <h1 className="display mt-4 text-[68px] text-white sm:text-[120px] lg:text-[150px]">
-                <Accent text={t('title')} accentClassName="text-brand-500!" />
-              </h1>
-              <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">{promo ? l(promo.text) || t('text') : t('text')}</p>
-              <Countdown endsAt={endsAt} tone="light" size="xl" className="mt-10 sm:mt-14" />
-            </div>
-            <NotifyForm tone="dark" where="drop" />
-          </div>
-        </div>
-      </section>
+      <PageStage tall crumbs={[{ label: ts('nav_drop') }]} eyebrow={t('eyebrow')} title={t('title')} count={t('pieces', { n: drop.length })} text={promo ? l(promo.text) || t('text') : t('text')} cast={cast}>
+        <Countdown endsAt={endsAt} tone="light" size="lg" className="mt-8" />
+        <a
+          href="#njofto"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById('njofto')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          className={buttonClass({ variant: 'light', size: 'lg', shape: 'rounded', className: 'mt-8 h-14 rounded-none! px-8 uppercase tracking-[0.06em]' })}
+        >
+          <BellRing className="h-4 w-4" /> {t('notify')}
+        </a>
+      </PageStage>
 
       <section className="container-x pt-16 sm:pt-24">
         <Reveal>
@@ -102,7 +108,9 @@ export default function Drop() {
         </div>
       </section>
 
-      <HelpBand />
+      <PopBand id="njofto" eyebrow={t('nextTitle')} title={dropDay} model="/images/cut/model-smoke.webp">
+        <NotifyForm where="drop" className="mt-8 max-w-xl" />
+      </PopBand>
     </>
   );
 }

@@ -11,6 +11,7 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/misc';
 import { useL, useLang } from '@/i18n';
+import { cn } from '@/lib/utils';
 import { OfferHero } from '@/site/components/offers/OfferHero';
 import { HowItWorks } from '@/site/components/offers/HowItWorks';
 import { OfferEnded } from '@/site/components/offers/OfferEnded';
@@ -55,7 +56,7 @@ export default function OfferPage() {
         </div>
       )}
 
-      <OfferHero offer={offer} discount={discount} value={value} onCta={cta} />
+      <OfferHero offer={offer} products={products} discount={discount} value={value} onCta={cta} />
       <HowItWorks offer={offer} discount={discount} value={value} wholeRange={scope === 'all'} />
 
       {/* Participating products */}
@@ -95,7 +96,7 @@ export default function OfferPage() {
           <Reveal>
             <SectionHeading eyebrow={t('more_eyebrow')} title={t('more_title')} />
           </Reveal>
-          <div className={others.length === 1 ? 'mt-10' : 'mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3'}>
+          <div className={others.length === 1 ? 'mt-10' : cn('mt-10 grid gap-5 md:grid-cols-2', others.length > 2 && 'lg:grid-cols-3')}>
             {others.map((o, i) => (
               <Reveal key={o.id} delay={i * 90}>
                 <OfferCard offer={o} wide={others.length === 1} />

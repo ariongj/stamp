@@ -1,14 +1,14 @@
-import type { ReactNode } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { Percent, Zap } from 'lucide-react';
 import type { Category, Product } from '@/lib/types';
-import { Accent, Img } from '@/components/ui/misc';
-import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { PageStage } from '@/site/motion/Stage';
+import { LEADS, castOf } from '@/site/motion/cast';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { discountPct, isOnSale } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
-import { isFreshDrop, tagLabel } from '@/site/components/utility/shop';
+import { hasTag, isFreshDrop, tagLabel } from '@/site/components/utility/shop';
 import { T, countLabel } from './dict';
 
 /** Link to a category (or the all-products view) keeping ?akcija / ?drop / ?brend / ?sort. */
@@ -22,37 +22,6 @@ export function shopHref(slug: string | null, params: URLSearchParams, patch: Re
   return `/proizvodi${slug ? `/${slug}` : ''}${qs ? `?${qs}` : ''}`;
 }
 
-/** Shared header frame: breadcrumbs, giant condensed title with the piece count, a line of text, optional picture. */
-function HeaderFrame({ crumbs, eyebrow, title, count, text, image, extra }: { crumbs: { label: string; to?: string }[]; eyebrow?: string; title: string; count: string; text?: string; image?: string; extra?: ReactNode }) {
-  return (
-    <section className="border-b-2 border-ink bg-paper">
-      <div className="container-x pb-8 pt-6 sm:pb-10 sm:pt-8">
-        <Breadcrumbs items={crumbs} />
-        <div className="mt-8 grid gap-8 sm:mt-12 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div className="min-w-0 animate-fade-up">
-            {eyebrow && <div className="eyebrow mb-3">{eyebrow}</div>}
-            <h1 className="display flex flex-wrap items-start gap-x-4 text-[64px] text-ink sm:text-[104px] lg:text-[132px]">
-              <span className="min-w-0 break-words">
-                <Accent text={title} />
-              </span>
-              <sup className="mt-2 font-sans text-[15px] font-bold normal-case tracking-normal text-brand-600 [font-stretch:100%] sm:mt-4 sm:text-[18px]">{count}</sup>
-            </h1>
-            {text && <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-muted sm:text-[17px]">{text}</p>}
-            {extra}
-          </div>
-          {image && (
-            <div className="hidden w-[180px] animate-fade-up lg:block xl:w-[210px]">
-              <div className="aspect-[4/5] overflow-hidden bg-sand">
-                <Img src={image} eager alt="" className="h-full w-full object-cover" />
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Category header                                                      */
 /* ------------------------------------------------------------------ */
@@ -61,13 +30,15 @@ export function CategoryBanner({ category, products }: { category: Category; pro
   const ts = useDict(site);
   const l = useL();
   const lang = useLang();
+  const cast = useMemo(() => castOf(products, LEADS[category.id]), [products, category.id]);
   return (
-    <HeaderFrame
+    <PageStage
       crumbs={[{ label: ts('nav_products'), to: '/proizvodi' }, { label: l(category.name) }]}
       eyebrow={l(category.tagline)}
       title={l(category.name)}
       count={countLabel(t, lang, products.length)}
       text={l(category.description)}
+      cast={cast}
       image={category.image}
     />
   );
@@ -88,7 +59,11 @@ export function AllHeader({ products, sale, drop, top, brand, tag, count }: { pr
   const eyebrow = { brand: t('brandEyebrow'), tag: t('tagEyebrow'), drop: t('dropEyebrow'), top: t('topEyebrow'), sale: t('saleEyebrow'), all: t('catalog') }[mode];
   const text = { brand: undefined, tag: tagText, drop: t('dropSubtitle'), top: t('topSubtitle'), sale: t('saleSubtitle', { pct: maxPct }), all: t('allSubtitle') }[mode];
   const crumbs = mode === 'all' ? [{ label: ts('nav_products') }] : [{ label: ts('nav_products'), to: '/proizvodi' }, { label: title.replace(/\*/g, '') }];
-  return <HeaderFrame crumbs={crumbs} eyebrow={eyebrow} title={title} count={countLabel(t, lang, count)} text={text} />;
+  const cast = useMemo(() => {
+    const listed = products.filter((p) => (mode === 'brand' ? p.vendor === brand : mode === 'tag' ? hasTag(p, tag!) : mode === 'drop' ? isFreshDrop(p) : mode === 'top' ? p.badges.includes('bestseller') : mode === 'sale' ? isOnSale(p) : true));
+    return castOf(listed, LEADS[mode === 'tag' ? tag! : mode]);
+  }, [products, mode, brand, tag]);
+  return <PageStage crumbs={crumbs} eyebrow={eyebrow} title={title} count={countLabel(t, lang, count)} text={text} cast={cast} image="/images/hero/rack.webp" />;
 }
 
 /* ------------------------------------------------------------------ */

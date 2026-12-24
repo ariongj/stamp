@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUp, Link2, MessageSquareText, Settings2 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Burst, Rays, Star } from '@/site/motion/Burst';
+import { Kinetic } from '@/site/motion/Kinetic';
+import { LEADS, useCast } from '@/site/motion/cast';
 import { LogoMark } from '@/components/brand/Logo';
 import { ButtonLink } from '@/components/ui/Button';
 import { defineDict, useDict } from '@/i18n';
@@ -107,6 +110,8 @@ export default function DmDemo() {
   const box = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   usePageTitle(t('pageTitle'));
+  const still = !!useReducedMotion();
+  const cast = useCast(LEADS.cart);
 
   useEffect(() => {
     if (live) window.location.replace(instagramDmUrl(settings));
@@ -161,22 +166,30 @@ export default function DmDemo() {
   ];
 
   return (
-    <section className="border-b-2 border-ink bg-paper">
+    <section className="relative isolate overflow-hidden bg-ink text-white">
+      <div aria-hidden className="absolute inset-0 -z-10 lg:left-[46%]">
+        <Rays still={still} className="opacity-70" />
+        <div className="absolute inset-0 max-lg:hidden">
+          <Star burstKey="dm" still={still} />
+          <Burst pieces={cast.pieces} burstKey="dm" still={still} />
+        </div>
+      </div>
+      <div aria-hidden className="absolute inset-0 -z-10 bg-ink/80 lg:bg-transparent lg:bg-gradient-to-r lg:from-ink lg:from-38% lg:to-ink/0 lg:to-70%" />
       <div className="container-x grid gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-center lg:gap-16 lg:py-20">
         <div className="min-w-0">
-          <p className="eyebrow text-brand-600">{t('eyebrow')}</p>
-          <h1 className="display mt-3 text-[44px] leading-[0.97] text-ink sm:text-[64px] lg:text-[76px]">{t('title')}</h1>
-          <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink-soft">{t('text')}</p>
-          <ul className="mt-7 max-w-xl divide-y divide-line border-y border-line">
+          <p className="eyebrow text-brand-400!">{t('eyebrow')}</p>
+          <h1 className="display mt-3 text-[52px] leading-[0.94] text-white sm:text-[80px] lg:text-[100px]"><Kinetic slam text={t('title')} /></h1>
+          <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-white/80">{t('text')}</p>
+          <ul className="mt-7 max-w-xl divide-y divide-white/20 border-y border-white/20">
             {points.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-start gap-3.5 py-3.5 text-[14.5px] leading-snug text-ink">
-                <Icon className="mt-px h-[18px] w-[18px] shrink-0 text-brand-600" aria-hidden /> {text}
+              <li key={text} className="flex items-start gap-3.5 py-3.5 text-[14.5px] leading-snug text-white">
+                <Icon className="mt-px h-[18px] w-[18px] shrink-0 text-brand-500" aria-hidden /> {text}
               </li>
             ))}
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink to="/proizvodi" variant="dark" shape="rounded">{t('shop')}</ButtonLink>
-            <ButtonLink to="/admin/konfiguracija" variant="outline" shape="rounded">{t('settings')}</ButtonLink>
+            <ButtonLink to="/proizvodi" variant="light" shape="rounded" size="lg" className="h-14 rounded-none!">{t('shop')}</ButtonLink>
+            <ButtonLink to="/admin/konfiguracija" variant="outlineLight" shape="rounded" size="lg" className="h-14 rounded-none!">{t('settings')}</ButtonLink>
           </div>
         </div>
 

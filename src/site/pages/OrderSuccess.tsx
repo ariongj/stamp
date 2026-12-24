@@ -1,21 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router';
-import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Banknote, Copy, CreditCard, Landmark, LayoutDashboard, MessageCircle, PackageSearch, Truck } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Img } from '@/components/ui/misc';
 import { defineDict, useDict, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
-import { useSettings } from '@/store/hooks';
+import { useActiveProducts, useSettings } from '@/store/hooks';
 import { zoneForCity } from '@/lib/pricing';
 import { money } from '@/lib/format';
 import { siteDate } from '@/site/components/dates';
-import type { Order } from '@/lib/types';
+import type { Order, Product } from '@/lib/types';
+import { PageStage } from '@/site/motion/Stage';
+import { LEADS, castOf } from '@/site/motion/cast';
 import { cn } from '@/lib/utils';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CheckoutSteps, TotalsRows, useCopy, useDiscountRows, useItemsLabel } from '@/site/components/checkout/parts';
-import { Confetti } from '@/site/components/checkout/Celebrate';
 import { ck } from '@/site/components/checkout/dict';
 import { zoneLabel } from '@/site/components/checkout/zones';
 import { buildDmMessage, DmButtons, dmItemsFromOrder, instagramHandle, LAST_ORDER_KEY } from '@/site/components/dm';
@@ -164,8 +164,15 @@ function Success({ order }: { order: Order }) {
   const settings = useSettings();
   const items = useItemsLabel();
   const copy = useCopy();
-  const reduce = useReducedMotion();
   const discountRows = useDiscountRows(order.discounts);
+  // what was just ordered jumps out; the rest of the shop flies around it
+  const all = useActiveProducts();
+  const cast = useMemo(() => {
+    const bought = order.items.map((it) => all.find((p) => p.id === it.productId)).filter((p): p is Product => !!p);
+    const mine = castOf(bought);
+    const rest = castOf(all, LEADS.lost);
+    return { ...(mine.model || mine.front ? mine : rest), wearing: undefined, pieces: [...new Set([...mine.pieces, ...rest.pieces])].slice(0, 6) };
+  }, [order.items, all]);
   usePageTitle(t('pageTitle'));
 
   useEffect(() => {
@@ -195,34 +202,21 @@ function Success({ order }: { order: Order }) {
   const message = () =>
     buildDmMessage({ kind: 'placed', number: order.number, items: dmItemsFromOrder(order), total: order.total, payment: tc(`pay_${pay}`), name: `${c.firstName} ${c.lastName}`.trim(), city: c.city }, lang);
 
-  const rise = (delay: number) => (reduce ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] as const } });
-
   return (
     <div className="pb-8">
       {/* The moment */}
-      <section className="relative overflow-hidden bg-ink text-paper">
-        <Confetti />
-        <div className="container-x relative pb-14 pt-8 sm:pb-20 sm:pt-10">
-          <CheckoutSteps current={4} tone="dark" />
-          <motion.h1 {...rise(0.1)} className="display mt-10 text-[16.2vw] leading-[0.82] sm:mt-14 sm:text-[min(16vw,150px)] lg:text-[min(14vw,190px)]">
-            {t('thanks')}
-            <span className="text-brand-500">.</span>
-          </motion.h1>
-          <motion.p {...rise(0.25)} className="mt-5 max-w-xl text-[16px] leading-relaxed text-paper/75 sm:text-[17px]">
-            {t('lead', { name })}
-          </motion.p>
-          <motion.div {...rise(0.35)} className="mt-7 flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-3 rounded-md border-2 border-paper/80 py-1.5 pl-4 pr-1.5">
-              <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-paper/60">{t('orderNo')}</span>
-              <span className="display text-[28px] leading-none tracking-[0.02em]">{order.number}</span>
-              <button type="button" onClick={() => copy(order.number)} className="grid h-9 w-9 place-items-center rounded-sm bg-paper/10 text-paper transition-colors hover:bg-paper hover:text-ink" aria-label={tk('copy')} title={tk('copy')}>
-                <Copy className="h-4 w-4" />
-              </button>
-            </span>
-            <span className="text-[12.5px] text-paper/55">{t('placedAt', { date: `${siteDate(order.createdAt, lang)}, ${new Date(order.createdAt).toTimeString().slice(0, 5)}` })}</span>
-          </motion.div>
+      <PageStage tall top={<CheckoutSteps current={4} tone="dark" />} title={`${t('thanks')}*!*`} text={t('lead', { name })} cast={cast}>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-3 border-2 border-paper/80 bg-ink py-1.5 pl-4 pr-1.5">
+            <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-paper/70">{t('orderNo')}</span>
+            <span className="display text-[28px] leading-none tracking-[0.02em]">{order.number}</span>
+            <button type="button" onClick={() => copy(order.number)} className="grid h-9 w-9 place-items-center bg-paper/10 text-paper transition-colors hover:bg-paper hover:text-ink" aria-label={tk('copy')} title={tk('copy')}>
+              <Copy className="h-4 w-4" />
+            </button>
+          </span>
+          <span className="text-[12.5px] text-paper/70">{t('placedAt', { date: `${siteDate(order.createdAt, lang)}, ${new Date(order.createdAt).toTimeString().slice(0, 5)}` })}</span>
         </div>
-      </section>
+      </PageStage>
 
       <div className="container-x grid items-start gap-8 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12 xl:gap-16">
         <div className="min-w-0 space-y-6">

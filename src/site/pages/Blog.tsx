@@ -1,19 +1,18 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ArrowRight, ArrowUpRight, BookOpen, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Sparkles } from 'lucide-react';
 import type { Post } from '@/lib/types';
-import { Accent, EmptyState, Reveal, plain } from '@/components/ui/misc';
+import { EmptyState, Reveal, plain } from '@/components/ui/misc';
 import { AdImage } from '@/site/components/AdImage';
-import { Button, ButtonLink, buttonClass } from '@/components/ui/Button';
-import { InstagramIcon } from '@/components/brand/Social';
-import { dmUrl } from '@/site/components/utility/shop';
-import { PageHero } from '@/site/components/SectionHeading';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { PageStage } from '@/site/motion/Stage';
+import { AskBand } from '@/site/components/content/AskBand';
+import { LEADS, useCast } from '@/site/motion/cast';
 import { AuthorAvatar, PostCard, PostMeta } from '@/site/components/content/PostCard';
 import { C } from '@/site/components/content/dict';
 import { postHref, tagKey, usePublishedPosts } from '@/site/components/content/posts';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict, useL } from '@/i18n';
-import { useSettings } from '@/store/hooks';
 import { cn } from '@/lib/utils';
 
 const T = defineDict({
@@ -31,10 +30,6 @@ const T = defineDict({
     emptyTagText: 'Pogledaj sve tekstove ili izaberi drugu temu.',
     showAll: 'Svi tekstovi',
     contact: 'Kontakt',
-    ask_eyebrow: 'Pitaj nas',
-    ask_title: 'Nisi siguran za *veličinu*?',
-    ask_text: 'Piši nam na Instagramu visinu i težinu — pomoći ćemo ti da izabereš.',
-    ask_button: 'Piši nam u DM',
   },
   sq: {
     title: 'Blog',
@@ -50,10 +45,6 @@ const T = defineDict({
     emptyTagText: 'Shiko të gjitha shkrimet ose zgjidh një temë tjetër.',
     showAll: 'Të gjitha shkrimet',
     contact: 'Kontakt',
-    ask_eyebrow: 'Na pyet',
-    ask_title: 'S’je i sigurt për *madhësinë*?',
-    ask_text: 'Na shkruaj në Instagram gjatësinë dhe peshën — të ndihmojmë ta zgjedhësh.',
-    ask_button: 'Na shkruaj në DM',
   },
   en: {
     title: 'Blog',
@@ -69,10 +60,6 @@ const T = defineDict({
     emptyTagText: 'See all posts or pick another topic.',
     showAll: 'All posts',
     contact: 'Contact',
-    ask_eyebrow: 'Ask us',
-    ask_title: 'Not sure about *the size*?',
-    ask_text: 'Send us your height and weight on Instagram — we’ll help you choose.',
-    ask_button: 'DM us',
   },
 });
 
@@ -117,41 +104,13 @@ function FeaturedPost({ post }: { post: Post }) {
   );
 }
 
-function AskTile() {
-  const t = useDict(T);
-  const settings = useSettings();
-  const dm = dmUrl(settings);
-  return (
-    <div className="relative flex h-full min-h-[380px] flex-col overflow-hidden bg-ink p-7 text-white sm:p-8">
-      <div className="relative">
-        <InstagramIcon className="h-8 w-8 text-white" />
-        <div className="eyebrow mt-7 text-brand-400!">{t('ask_eyebrow')}</div>
-        <h3 className="display mt-3 text-[38px] text-white">
-          <Accent text={t('ask_title')} accentClassName="text-brand-500!" />
-        </h3>
-        <p className="mt-3 text-[15px] leading-relaxed text-white/65">{t('ask_text')}</p>
-      </div>
-      <div className="relative mt-auto flex flex-col gap-2 pt-8">
-        {dm ? (
-          <a href={dm} target="_blank" rel="noreferrer" className={buttonClass({ variant: 'light', shape: 'rounded', className: 'rounded-none! h-12' })}>
-            {t('ask_button')} <ArrowUpRight className="h-4 w-4" />
-          </a>
-        ) : (
-          <ButtonLink to="/kontakt" variant="light" shape="rounded" className="h-12 rounded-none!" iconRight={<ArrowUpRight className="h-4 w-4" />}>
-            {t('contact')}
-          </ButtonLink>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export default function Blog() {
   const t = useDict(T);
   const l = useL();
   const posts = usePublishedPosts();
   const [params, setParams] = useSearchParams();
   usePageTitle(t('title'));
+  const cast = useCast(LEADS.blog);
 
   const tags = useMemo(() => {
     const map = new Map<string, { key: string; post: Post; n: number }>();
@@ -172,10 +131,10 @@ export default function Blog() {
 
   return (
     <>
-      <PageHero eyebrow={t('eyebrow')} title={t('heroTitle')} subtitle={t('heroText')} crumbs={[{ label: t('title') }]}>
+      <PageStage eyebrow={t('eyebrow')} title={t('heroTitle')} text={t('heroText')} crumbs={[{ label: t('title') }]} cast={cast}>
         {tags.length > 1 && (
-          <div className="mt-9 flex flex-wrap items-center gap-2" role="tablist" aria-label={t('topics')}>
-            <span className="mr-2 hidden text-[11px] font-bold uppercase tracking-[0.18em] text-muted sm:inline">{t('topics')}</span>
+          <div className="mt-7 flex flex-wrap items-center gap-2" role="tablist" aria-label={t('topics')}>
+            <span className="mr-2 hidden text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 sm:inline">{t('topics')}</span>
             {[{ key: '', label: t('all'), n: posts.length }, ...tags.map((x) => ({ key: x.key, label: l(x.post.tag), n: x.n }))].map((chip) => (
               <button
                 key={chip.key || 'all'}
@@ -185,16 +144,16 @@ export default function Blog() {
                 onClick={() => select(chip.key)}
                 className={cn(
                   'inline-flex h-10 items-center gap-2 border pl-4 pr-2 text-[13.5px] font-semibold transition-colors',
-                  active === chip.key ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/30 hover:text-ink',
+                  active === chip.key ? 'border-paper bg-paper text-ink' : 'border-white/30 bg-ink text-white hover:border-white',
                 )}
               >
                 {chip.label}
-                <span className={cn('grid h-6 min-w-6 place-items-center px-1.5 text-[11px] font-bold tabular-nums', active === chip.key ? 'bg-white/15 text-paper' : 'bg-sand text-ink-soft')}>{chip.n}</span>
+                <span className={cn('grid h-6 min-w-6 place-items-center px-1.5 text-[11px] font-bold tabular-nums', active === chip.key ? 'bg-ink/10 text-ink' : 'bg-white/15 text-white')}>{chip.n}</span>
               </button>
             ))}
           </div>
         )}
-      </PageHero>
+      </PageStage>
 
       <section className="py-14 sm:py-20">
         <div className="container-x">
@@ -240,9 +199,6 @@ export default function Blog() {
                         <PostCard post={p} />
                       </Reveal>
                     ))}
-                    <Reveal delay={(rest.length % 3) * 90} className="h-full">
-                      <AskTile />
-                    </Reveal>
                   </div>
                 </>
               )}
@@ -250,6 +206,7 @@ export default function Blog() {
           )}
         </div>
       </section>
+      <AskBand />
     </>
   );
 }

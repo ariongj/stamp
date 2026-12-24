@@ -51,6 +51,9 @@ const AROUND: Slot[] = [
   { x: -48, y: 1, size: 26, rotate: 19, depth: 0.45 },
 ];
 
+/** The one big garment in front when nobody stands in the middle. */
+const FRONT: Slot = { x: 0, y: 3, size: 58, rotate: -7, depth: 0.6 };
+
 function useSize(ref: RefObject<HTMLElement | null>) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -171,7 +174,7 @@ function Model({ src, progress, mx, my, still }: { src: string; progress: Motion
   );
 }
 
-export function Burst({ pieces, model, burstKey, progress, still, paused, className }: { pieces: string[]; model?: string; burstKey: string; progress?: MotionValue<number>; still: boolean; /** out of sight: stop floating */ paused?: boolean; className?: string }) {
+export function Burst({ pieces, model, front, burstKey, progress, still, paused, className }: { pieces: string[]; model?: string; /** a garment instead of a person in the middle */ front?: string; burstKey: string; progress?: MotionValue<number>; still: boolean; /** out of sight: stop floating */ paused?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { w, h } = useSize(ref);
   const slow = useSlowDevice(still || !!paused);
@@ -192,7 +195,7 @@ export function Burst({ pieces, model, burstKey, progress, still, paused, classN
     return () => window.removeEventListener('pointermove', move);
   }, [still, px, py]);
 
-  const slots = model ? AROUND : w > h * 1.05 ? WIDE : TALL;
+  const slots = model || front ? AROUND : w > h * 1.05 ? WIDE : TALL;
   return (
     <div ref={ref} className={cn('pointer-events-none absolute inset-0', className)} aria-hidden>
       {w > 0 && (
@@ -201,6 +204,7 @@ export function Burst({ pieces, model, burstKey, progress, still, paused, classN
             {pieces.slice(0, slots.length).map((src, i) => (
               <Piece key={`${i}${src}`} src={src} slot={slots[i]} w={w} h={h} i={i} progress={progress ?? zero} mx={mx} my={my} still={still} paused={paused || slow} />
             ))}
+            {front && <Piece src={front} slot={FRONT} w={w} h={h} i={0} progress={progress ?? zero} mx={mx} my={my} still={still} paused={paused || slow} />}
             {model && <Model src={model} progress={progress ?? zero} mx={mx} my={my} still={still} />}
           </motion.div>
         </AnimatePresence>
@@ -210,7 +214,7 @@ export function Burst({ pieces, model, burstKey, progress, still, paused, classN
 }
 
 /** A comic-book star in the shop's colour that bangs open behind the person. */
-export function Star({ burstKey, still, className }: { burstKey: string; still: boolean; className?: string }) {
+export function Star({ burstKey, still, color = 'var(--color-brand-500)', className }: { burstKey: string; still: boolean; color?: string; className?: string }) {
   const [big, small] = useMemo(() => {
     const star = (n: number, inner: number, seed: number) =>
       Array.from({ length: n * 2 }, (_, i) => {
@@ -231,7 +235,7 @@ export function Star({ burstKey, still, className }: { burstKey: string; still: 
     <div ref={box} aria-hidden key={burstKey} className={cn('pointer-events-none absolute inset-0 grid place-items-center', className)}>
       {/* two layers that only turn and grow: redrawing the shape itself on every frame would be slow */}
       <motion.svg viewBox="0 0 200 200" className="absolute h-[118%] w-auto max-w-none will-change-transform" {...pop(0, 0)}>
-        <polygon points={big} fill="var(--color-brand-500)" />
+        <polygon points={big} fill={color} />
       </motion.svg>
       <motion.svg viewBox="0 0 200 200" className="absolute h-[118%] w-auto max-w-none will-change-transform" {...pop(0.08, 8)}>
         <polygon points={small} fill="#fff" fillOpacity={0.14} />

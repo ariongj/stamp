@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Img } from '@/components/ui/misc';
 import { Kinetic } from '@/site/motion/Kinetic';
 import { useDict } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -68,57 +67,5 @@ export function Breadcrumbs({ items, tone = 'dark' }: { items: { label: string; 
         </span>
       ))}
     </nav>
-  );
-}
-
-/**
- * Top-of-page hero for secondary pages. With `image`: an ink-black band with the giant condensed title on the left
- * and the picture on the right (portrait garment illustrations sit on their sand card; /images/hero|misc graphics fill
- * the band). Without an image: a calm paper header with a hard bottom rule.
- */
-export function PageHero({ eyebrow, title, subtitle, image, crumbs, children }: { eyebrow?: string; title: string; subtitle?: string; image?: string; crumbs?: { label: string; to?: string }[]; children?: ReactNode }) {
-  if (image) {
-    const backdrop = /\/images\/(hero|misc)\//.test(image);
-    return (
-      <section className="relative isolate overflow-hidden bg-ink text-white">
-        {backdrop && (
-          <>
-            <Img src={image} eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55!" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/80 to-ink/10" />
-          </>
-        )}
-        <div className="container-x grid items-end gap-10 pb-12 pt-8 sm:pb-16 sm:pt-10 lg:grid-cols-[1fr_auto] lg:pb-20">
-          <div className="min-w-0">
-            {crumbs && <Breadcrumbs items={crumbs} tone="light" />}
-            {eyebrow && <div className="eyebrow mb-4 mt-10 text-brand-400! sm:mt-14">{eyebrow}</div>}
-            <h1 className={cn('display max-w-4xl text-[52px] text-white sm:text-[84px] lg:text-[112px]', !eyebrow && 'mt-10 sm:mt-14')}>
-              <Kinetic text={title} accentClassName="text-brand-500" />
-            </h1>
-            {subtitle && <p className="mt-6 max-w-2xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">{subtitle}</p>}
-            {children}
-          </div>
-          {!backdrop && (
-            <div className="relative hidden w-[280px] lg:block xl:w-[320px]">
-              <div className="aspect-[4/5] overflow-hidden bg-sand">
-                <Img src={image} eager alt="" className="h-full w-full object-cover" />
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-    );
-  }
-  return (
-    <section className="border-b-2 border-ink bg-paper">
-      <div className="container-x pb-10 pt-8 sm:pb-14 sm:pt-10">
-        {crumbs && <Breadcrumbs items={crumbs} />}
-        {eyebrow && <div className="eyebrow mb-4 mt-10 sm:mt-14">{eyebrow}</div>}
-        <h1 className={cn('display max-w-4xl text-[52px] text-ink sm:text-[84px] lg:text-[104px]', !eyebrow && 'mt-10 sm:mt-14')}>
-          <Kinetic text={title} />
-        </h1>
-        {subtitle && <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{subtitle}</p>}
-        {children}
-      </div>
-    </section>
   );
 }

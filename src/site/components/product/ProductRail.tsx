@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Product } from '@/lib/types';
-import { Accent, Reveal } from '@/components/ui/misc';
+import { Reveal } from '@/components/ui/misc';
+import { Kinetic } from '@/site/motion/Kinetic';
 import { ProductCard } from '@/site/components/ProductCard';
 import { useDict } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -18,20 +19,27 @@ export function ProductRail({ eyebrow, title, products, action, className }: { e
     if (!el) return;
     setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
   };
-  useEffect(update, [products.length]);
+  // the observer reports once the row is on screen, so nothing is measured (and laid out) before that
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [products.length]);
 
   const by = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: 'smooth' });
   if (!products.length) return null;
 
   return (
-    <section className={className}>
+    <section className={cn('later [--later:640px]', className)}>
       <div className="container-x">
         <Reveal>
-          <div className="flex items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 lg:flex-nowrap">
             <div>
               <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-muted">{eyebrow}</div>
-              <h2 className="display text-[40px] text-ink sm:text-[60px]">
-                <Accent text={title} />
+              <h2 className="display text-[48px] text-ink sm:text-[72px] lg:text-[88px]">
+                <Kinetic text={title} />
               </h2>
             </div>
             <div className="flex shrink-0 items-center gap-3">

@@ -85,7 +85,8 @@ export function ProductCard({ product, className, priority, tone = 'dark' }: { p
   return (
     <article className={cn('group relative flex flex-col', className)}>
       <div ref={picture} className="relative aspect-[4/5] overflow-hidden bg-sand">
-        <Link to={href} aria-label={l(product.name)} className="absolute inset-0">
+        {/* the press is visible at once, also while a slow phone is still preparing the product page */}
+        <Link to={href} aria-label={l(product.name)} className="absolute inset-0 transition-[scale,opacity] duration-300 active:scale-[.95] active:opacity-85 active:duration-75">
           <Img
             src={product.images[0]}
             small
