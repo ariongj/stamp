@@ -1,0 +1,1 @@
+import{K as e,V as t}from"./i18n-DpJpFHTZ.js";import{n}from"./db-8KcoaQUF.js";var r=e(t(),1);function i(e){let t=n(e=>e.home);return(0,r.useMemo)(()=>t.find(t=>t.type===e)?.data,[t,e])}var a=e=>String(e).padStart(2,`0`);export{i as n,a as t};

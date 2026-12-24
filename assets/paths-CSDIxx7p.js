@@ -1,0 +1,1 @@
+var e=`/stamp/`,t=e.replace(/\/+$/,``),n=e=>/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(e);function r(r){return!r||n(r)||r===t||r.startsWith(`/stamp/`)?r:e+r.replace(/^\/+/,``)}function i(e){return r(e)}export{r as i,t as n,i as r,e as t};
